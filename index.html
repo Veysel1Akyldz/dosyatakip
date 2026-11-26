@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DosyaTakip — Avukat Dosya Takip Programı</title>
+<meta name="description" content="Avukatlar için dosya, duruşma ve müvekkil takibi. Verileriniz yalnızca kendi bilgisayarınızda. 30 müvekkile kadar ücretsiz.">
+<link rel="icon" href="simge.png">
+<style>
+  :root { --zemin:#f6f7f9; --kart:#fff; --yazi:#1c2430; --soluk:#5b6675; --ana:#1f4e8c; --ana2:#163a69; --cizgi:#e2e6ec; --yesil:#1d7a46; }
+  @media (prefers-color-scheme: dark) {
+    :root { --zemin:#12161c; --kart:#1b2129; --yazi:#e6eaf0; --soluk:#9aa5b4; --ana:#6ea0e6; --ana2:#8db5ee; --cizgi:#2a323d; --yesil:#4cc082; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--zemin); color:var(--yazi); line-height:1.55; }
+  .kap { max-width:1040px; margin:0 auto; padding:0 16px; }
+  header { padding:18px 0; border-bottom:1px solid var(--cizgi); }
+  header .kap { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:700; font-size:20px; }
+  .logo img { width:32px; height:32px; }
+  nav a { color:var(--soluk); text-decoration:none; margin-left:18px; font-size:15px; }
+  .giris { padding:64px 0 40px; }
+  h1 { font-size:clamp(28px,5vw,44px); line-height:1.15; margin:0 0 16px; }
+  .alt { font-size:19px; color:var(--soluk); max-width:680px; }
+  .btn { display:inline-block; background:var(--ana); color:#fff; padding:13px 22px; border-radius:8px; text-decoration:none; font-weight:600; margin:8px 8px 0 0; }
+  @media (prefers-color-scheme: dark) { .btn { color:#0d1520; } }
+  .btn.iki { background:transparent; color:var(--ana); border:1.5px solid var(--ana); }
+  section { padding:40px 0; }
+  h2 { font-size:26px; margin:0 0 20px; }
+  .izgara { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .kart { background:var(--kart); border:1px solid var(--cizgi); border-radius:12px; padding:22px; }
+  .kart h3 { margin:0 0 8px; font-size:18px; }
+  .kart p { margin:0; color:var(--soluk); }
+  .fiyat { font-size:34px; font-weight:700; margin:6px 0 2px; }
+  .fiyat small { font-size:15px; color:var(--soluk); font-weight:400; }
+  .one { border:2px solid var(--ana); }
+  ul.liste { padding-left:20px; margin:12px 0 0; color:var(--soluk); }
+  ul.liste li { margin:4px 0; }
+  .guven { background:var(--kart); border:1px solid var(--cizgi); border-left:4px solid var(--yesil); border-radius:12px; padding:22px; }
+  ol.adim li { margin:8px 0; }
+  footer { border-top:1px solid var(--cizgi); padding:28px 0; color:var(--soluk); font-size:14px; }
+  a { color:var(--ana); }
+  @media (max-width:560px) { nav { display:none; } .giris { padding-top:40px; } }
+</style>
+</head>
+<body>
+<header><div class="kap">
+  <div class="logo"><img src="simge.png" alt=""> DosyaTakip</div>
+  <nav><a href="#ozellikler">Özellikler</a><a href="#fiyatlar">Fiyatlar</a><a href="#abonelik">Abonelik</a><a href="#iletisim">İletişim</a></nav>
+</div></header>
+
+<main class="kap">
+  <div class="giris">
+    <h1>Dosyalarınız, duruşmalarınız ve müvekkilleriniz tek yerde. Verileriniz yalnızca sizin bilgisayarınızda.</h1>
+    <p class="alt">Avukatlar için Windows programı. Bulut yok, müvekkil sırrınız hiçbir sunucuya gitmez. 30 müvekkile kadar süresiz ücretsiz.</p>
+    <a class="btn" id="indir" href="https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe">Ücretsiz İndir (Windows)</a>
+    <a class="btn iki" href="#fiyatlar">Fiyatları Gör</a>
+  </div>
+
+  <section class="guven">
+    <h2 style="margin-bottom:8px">Müvekkil sırrı bizim sunucumuza gelmez</h2>
+    <p style="margin:0;color:var(--soluk)">Rakip programların çoğu verinizi kendi bulut sunucularında tutar. DosyaTakip tüm kayıtları şifreli olarak <b>yalnızca sizin bilgisayarınızda</b> saklar. Yapay zekâ özelliklerini kullandığınızda belge, doğrudan bilgisayarınızdan yapay zekâ sağlayıcısına gider; arada bizim sunucumuz yoktur.</p>
+  </section>
+
+  <section id="ozellikler">
+    <h2>Özellikler</h2>
+    <div class="izgara">
+      <div class="kart"><h3>Dosya ve duruşma takibi</h3><p>Esas no, mahkeme, duruşma tarihleri, takvim ve yaklaşan duruşma uyarıları.</p></div>
+      <div class="kart"><h3>Görevler ve süreler</h3><p>Son tarihli görevler, kesin süre takibi, günlük özet.</p></div>
+      <div class="kart"><h3>Belge arşivi</h3><p>PDF, Word, UYAP .udf belgeleri dosyaya bağlı, aranabilir.</p></div>
+      <div class="kart"><h3>WhatsApp hatırlatma</h3><p>Duruşmadan önce müvekkile otomatik WhatsApp hatırlatması; belgeyi tek tıkla müvekkile gönderme.</p></div>
+      <div class="kart"><h3>Kesin süre hesaplayıcı</h3><p>Tebliğden son günü resmî tatil, bayram ve adli tatil kurallarıyla hesaplar, adım adım gösterir.</p></div>
+      <div class="kart"><h3>Yapay zekâ <small style="color:var(--soluk)">(yakında)</small></h3><p>Duruşma zaptından otomatik takvim, dilekçe taslağı ve sizin üslubunuzu öğrenen hukuk hafızası — Pro'ya dahil.</p></div>
+      <div class="kart"><h3>Masraf ve tahsilat</h3><p>Dosya bazında gelir-gider, müvekkil hesap özeti.</p></div>
+      <div class="kart"><h3>Şifreli yedek ve paylaşım</h3><p>Parolalı yedek; meslektaşla şifreli dosya paylaşımı.</p></div>
+    </div>
+  </section>
+
+  <section id="fiyatlar">
+    <h2>Fiyatlar</h2>
+    <div class="izgara">
+      <div class="kart"><h3>Ücretsiz</h3><div class="fiyat">0 TL</div><p>Süre sınırı yok</p>
+        <ul class="liste"><li>30 müvekkile kadar</li><li>Sınırsız dosya ve duruşma</li><li>Takvim, görevler, belgeler</li></ul></div>
+      <div class="kart one"><h3>Pro</h3><div class="fiyat">300 TL <small>/ ay</small></div><p>En çok tercih edilen</p>
+        <ul class="liste"><li>Sınırsız müvekkil</li><li>Tüm özellikler</li><li>Yapay zekâ özellikleri (yakında)</li></ul></div>
+    </div>
+    <p style="color:var(--soluk)">Abonelik biterse program kilitlenmez; ücretsiz sürümle çalışmaya devam eder, kayıtlarınız silinmez.</p>
+  </section>
+
+  <section id="abonelik">
+    <h2>Nasıl abone olunur?</h2>
+    <ol class="adim">
+      <li>Programı indirip kurun, hesabınızı oluşturun.</li>
+      <li>Programda <b>Abonelik</b> sayfasındaki talep mesajını kopyalayıp bize gönderin.</li>
+      <li>Aylık ücreti havale/EFT ile ödeyin (hesap bilgisi talebinize yanıt olarak iletilir).</li>
+      <li>Size bilgisayarınıza özel abonelik anahtarı gönderilir; programa yapıştırın, hepsi bu.</li>
+    </ol>
+  </section>
+
+  <section id="iletisim">
+    <h2>İletişim</h2>
+    <p>Satış ve destek: <a href="mailto:akyldzveysel@gmail.com">akyldzveysel@gmail.com</a></p>
+  </section>
+</main>
+
+<footer><div class="kap">© 2026 DosyaTakip · Verileriniz sizindir.</div></footer>
+<script>
+  // İndirme bağlantısı: GitHub Releases'teki en son kurulum dosyası (sürüm.json'dan okunur, yoksa Releases sayfası)
+  fetch("surum.json").then(r => r.json()).then(v => { if (v.indir) document.getElementById("indir").href = v.indir; })
+    .catch(() => {});
+</script>
+</body>
+</html>
