@@ -1,113 +1,395 @@
 <!doctype html>
 <html lang="tr">
 <head>
+<script>document.documentElement.classList.add("js");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DosyaTakip — Avukat Dosya Takip Programı</title>
-<meta name="description" content="Avukatlar için dosya, duruşma ve müvekkil takibi. Verileriniz yalnızca kendi bilgisayarınızda. 30 müvekkile kadar ücretsiz.">
+<title>DosyaTakip — Avukatlar için dosya, duruşma ve süre takibi</title>
+<meta name="description" content="Avukatlar için Windows programı: dosya, duruşma, kesin süre, icra ve tahsilat takibi. UYAP evrakını okuyup takvime işler. Verileriniz sizin bilgisayarınızda. 30 müvekkile kadar ücretsiz.">
+<meta property="og:title" content="DosyaTakip — Hukuk büronuz, tek ekranda.">
+<meta property="og:description" content="Dosya, duruşma, süre, icra ve tahsilat. Verileriniz sizin bilgisayarınızda.">
+<meta property="og:image" content="img/genel-bakis.jpg">
 <link rel="icon" href="simge.png">
 <style>
-  :root { --zemin:#f6f7f9; --kart:#fff; --yazi:#1c2430; --soluk:#5b6675; --ana:#1f4e8c; --ana2:#163a69; --cizgi:#e2e6ec; --yesil:#1d7a46; }
-  @media (prefers-color-scheme: dark) {
-    :root { --zemin:#12161c; --kart:#1b2129; --yazi:#e6eaf0; --soluk:#9aa5b4; --ana:#6ea0e6; --ana2:#8db5ee; --cizgi:#2a323d; --yesil:#4cc082; }
+  :root {
+    --koyu:#1d1d1f; --gri:#f5f5f7; --gri2:#e8e8ed; --soluk:#6e6e73; --soluk2:#86868b;
+    --mavi:#0066cc; --altin:#b8935a; --altin2:#d9b97f;
+    --yazi-font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --baslik-font:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--zemin); color:var(--yazi); line-height:1.55; }
-  .kap { max-width:1040px; margin:0 auto; padding:0 16px; }
-  header { padding:18px 0; border-bottom:1px solid var(--cizgi); }
-  header .kap { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .logo { display:flex; align-items:center; gap:10px; font-weight:700; font-size:20px; }
-  .logo img { width:32px; height:32px; }
-  nav a { color:var(--soluk); text-decoration:none; margin-left:18px; font-size:15px; }
-  .giris { padding:64px 0 40px; }
-  h1 { font-size:clamp(28px,5vw,44px); line-height:1.15; margin:0 0 16px; }
-  .alt { font-size:19px; color:var(--soluk); max-width:680px; }
-  .btn { display:inline-block; background:var(--ana); color:#fff; padding:13px 22px; border-radius:8px; text-decoration:none; font-weight:600; margin:8px 8px 0 0; }
-  @media (prefers-color-scheme: dark) { .btn { color:#0d1520; } }
-  .btn.iki { background:transparent; color:var(--ana); border:1.5px solid var(--ana); }
-  section { padding:40px 0; }
-  h2 { font-size:26px; margin:0 0 20px; }
-  .izgara { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
-  .kart { background:var(--kart); border:1px solid var(--cizgi); border-radius:12px; padding:22px; }
-  .kart h3 { margin:0 0 8px; font-size:18px; }
-  .kart p { margin:0; color:var(--soluk); }
-  .fiyat { font-size:34px; font-weight:700; margin:6px 0 2px; }
-  .fiyat small { font-size:15px; color:var(--soluk); font-weight:400; }
-  .one { border:2px solid var(--ana); }
-  ul.liste { padding-left:20px; margin:12px 0 0; color:var(--soluk); }
-  ul.liste li { margin:4px 0; }
-  .guven { background:var(--kart); border:1px solid var(--cizgi); border-left:4px solid var(--yesil); border-radius:12px; padding:22px; }
-  ol.adim li { margin:8px 0; }
-  footer { border-top:1px solid var(--cizgi); padding:28px 0; color:var(--soluk); font-size:14px; }
-  a { color:var(--ana); }
-  @media (max-width:560px) { nav { display:none; } .giris { padding-top:40px; } }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:var(--yazi-font); color:var(--koyu); background:#fff; line-height:1.47; font-size:17px;
+         -webkit-font-smoothing:antialiased; letter-spacing:-.022em; }
+  img { max-width:100%; display:block; }
+  a { color:var(--mavi); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .kap { max-width:1024px; margin:0 auto; padding:0 22px; }
+  h1, h2, h3 { font-family:var(--baslik-font); font-weight:600; letter-spacing:-.025em; margin:0; }
+
+  /* Üst çubuk */
+  .ust { position:sticky; top:0; z-index:30; height:52px; background:rgba(251,251,253,.8); backdrop-filter:saturate(180%) blur(20px);
+         -webkit-backdrop-filter:saturate(180%) blur(20px); border-bottom:1px solid rgba(0,0,0,.08); }
+  .ust .kap { display:flex; align-items:center; height:100%; gap:24px; }
+  .marka { display:flex; align-items:center; gap:9px; font-family:var(--baslik-font); font-weight:600; font-size:20px; color:var(--koyu); margin-right:auto; }
+  .marka:hover { text-decoration:none; }
+  .marka img { width:24px; height:24px; }
+  .ust nav { display:flex; gap:26px; align-items:center; }
+  .ust nav a { color:var(--koyu); font-size:12.5px; opacity:.85; }
+  .ust nav a:hover { opacity:1; text-decoration:none; }
+  .hap { display:inline-block; background:var(--mavi); color:#fff !important; border-radius:980px; padding:5px 13px; font-size:12.5px; opacity:1 !important; }
+  .hap:hover { background:#0077ed; text-decoration:none; }
+
+  /* Düğmeler */
+  .dugme { display:inline-block; background:var(--mavi); color:#fff; border-radius:980px; padding:12px 24px; font-size:17px; }
+  .dugme:hover { background:#0077ed; text-decoration:none; }
+  .bag::after { content:" ›"; }
+  .dugmeler { display:flex; gap:22px; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:28px; }
+
+  /* Giriş */
+  .giris { text-align:center; padding:clamp(26px,5vh,64px) 0 clamp(24px,4vh,48px); overflow:hidden; background:linear-gradient(180deg,#fff 0%, #fff 55%, var(--gri) 100%);
+           min-height:calc(100svh - 52px); display:flex; flex-direction:column; justify-content:center; }
+  .ust-yazi { font-family:var(--baslik-font); font-size:21px; font-weight:600; color:var(--altin); margin-bottom:6px; letter-spacing:-.01em; }
+  .giris h1 { white-space:nowrap; font-size:clamp(34px, min(5.6vw, 9vh), 80px); line-height:1.04; letter-spacing:-.045em; padding-bottom:.06em; }
+  .giris h1 span { background:linear-gradient(90deg,#1d1d1f 0%, #3a3a40 45%, var(--altin) 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .giris .alt { font-size:clamp(17px, min(2.2vw, 2.7vh), 23px); color:var(--soluk); max-width:700px; margin:clamp(10px,1.8vh,18px) auto 0; line-height:1.35; letter-spacing:-.015em; }
+  .giris .dugmeler { margin-top:clamp(14px,2.4vh,26px); }
+  .fiyat-kucuk { width:100%; font-size:15px; color:var(--soluk); margin-top:-6px; }
+
+  /* Dizüstü bilgisayar (CSS çizim) */
+  /* Bilgisayar, pencere yüksekliğine göre boyutlanır: yazılarla birlikte ilk ekrana tamamen sığar */
+  .laptop { width:min(1000px, 92vw, calc((100svh - 52px - var(--yazi-yuk, 330px)) * 1.45)); min-width:min(420px, 92vw); margin:clamp(18px,3.5vh,44px) auto 0; perspective:2000px; }
+  .laptop-govde { transform:rotateX(16deg) scale(.93); transform-origin:50% 100%; transition:transform 1.6s cubic-bezier(.2,.7,.2,1); }
+  .laptop.acik .laptop-govde { transform:none; }
+  .ekran { position:relative; background:#0b0b0d; border-radius:22px 22px 0 0; padding:2.2% 2.2% 3.2%; box-shadow:inset 0 0 0 2px #2b2b30, 0 40px 80px -30px rgba(0,0,0,.45); }
+  .ekran::before { content:""; position:absolute; top:.9%; left:50%; width:9%; height:1.4%; transform:translateX(-50%); background:#000; border-radius:0 0 8px 8px; z-index:2; }
+  .ekran img { width:100%; height:auto; aspect-ratio:16/10; object-fit:contain; border-radius:4px; }
+  .taban { position:relative; height:clamp(12px,2vw,22px); margin:0 -6%; background:linear-gradient(180deg,#e3e4e8 0%, #c9cad0 55%, #9fa1a8 100%);
+           border-radius:0 0 22px 22px / 0 0 100% 100%; box-shadow:0 30px 40px -20px rgba(0,0,0,.35); }
+  .taban::before { content:""; position:absolute; top:0; left:50%; transform:translateX(-50%); width:16%; height:40%; background:#b5b7bd; border-radius:0 0 10px 10px; }
+
+  /* Bölümler */
+  section { padding:120px 0; }
+  .bolum-basligi { font-size:clamp(36px,5.4vw,56px); line-height:1.07; letter-spacing:-.035em; }
+  .bolum-alt { font-size:clamp(19px,2.2vw,21px); color:var(--soluk); margin:16px 0 0; max-width:720px; line-height:1.4; }
+  .ortala { text-align:center; } .ortala .bolum-alt { margin-left:auto; margin-right:auto; }
+
+  /* Öne çıkanlar */
+  .one-cikan { background:var(--gri); }
+  .kaydir { display:flex; gap:22px; overflow-x:auto; scroll-snap-type:x mandatory; padding:48px max(22px, calc((100vw - 1024px)/2 + 22px)) 30px; scrollbar-width:none; }
+  .kaydir::-webkit-scrollbar { display:none; }
+  .vitrin { flex:0 0 min(880px, 86vw); scroll-snap-align:center; background:#fff; border-radius:28px; overflow:hidden; }
+  .vitrin .yazi { padding:38px 40px 0; }
+  .vitrin .yazi p { font-family:var(--baslik-font); font-size:clamp(20px,2.4vw,28px); font-weight:600; line-height:1.18; margin:0; letter-spacing:-.02em; }
+  .vitrin .yazi p span { color:var(--soluk2); }
+  .vitrin img { margin:30px 0 0 40px; width:calc(100% - 40px); border-radius:12px 0 0 0; box-shadow:0 0 0 1px rgba(0,0,0,.06), 0 20px 40px -20px rgba(0,0,0,.25); aspect-ratio:16/9; object-fit:cover; object-position:top left; }
+  .kaydir-dugme { display:flex; justify-content:center; gap:14px; }
+  .kaydir-dugme button { width:44px; height:44px; border-radius:50%; border:0; background:var(--gri2); color:var(--koyu); font-size:22px; cursor:pointer; }
+  .kaydir-dugme button:hover { background:#dcdce1; }
+
+  /* Siyah bölüm */
+  .siyah { background:#000; color:#f5f5f7; }
+  .siyah .bolum-alt { color:var(--soluk2); }
+  .siyah h2 span { color:var(--altin2); }
+  .rakamlar { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:80px; text-align:center; }
+  .rakam b { display:block; font-family:var(--baslik-font); font-size:clamp(44px,6vw,72px); font-weight:600; letter-spacing:-.04em; line-height:1.05;
+             background:linear-gradient(180deg,#fff, #9a9aa0); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .rakam span { display:block; color:var(--soluk2); margin-top:12px; font-size:17px; }
+  .akis { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:80px; border-radius:22px; overflow:hidden; text-align:left; }
+  .akis div { background:#141416; padding:28px 24px; color:var(--soluk2); font-size:15px; }
+  .akis b { display:block; color:#f5f5f7; font-size:17px; margin-bottom:6px; font-weight:600; }
+  .akis div:last-child { background:#1b1a16; } .akis div:last-child b { color:var(--altin2); }
+
+  /* Bento */
+  .bento { display:grid; grid-template-columns:repeat(6,1fr); gap:20px; margin-top:64px; }
+  .karo { background:var(--gri); border-radius:28px; padding:38px 36px; overflow:hidden; min-height:280px; display:flex; flex-direction:column; }
+  .karo h3 { font-size:clamp(22px,2.4vw,28px); line-height:1.14; }
+  .karo p { color:var(--soluk); margin:10px 0 0; font-size:17px; }
+  .karo .simge { font-size:40px; margin-bottom:auto; padding-bottom:24px; line-height:1; }
+  .k2 { grid-column:span 2; } .k3 { grid-column:span 3; } .k4 { grid-column:span 4; } .k6 { grid-column:span 6; }
+  .karo.koyu { background:#000; color:#f5f5f7; } .karo.koyu p { color:var(--soluk2); }
+  .karo.resimli { padding-bottom:0; }
+  .karo.resimli img { margin-top:28px; border-radius:12px 0 0 0; box-shadow:0 0 0 1px rgba(0,0,0,.06); aspect-ratio:16/8; object-fit:cover; object-position:top left; width:calc(100% + 36px); }
+  .buyuk-rakam { font-family:var(--baslik-font); font-size:clamp(54px,7vw,84px); font-weight:600; letter-spacing:-.045em; line-height:1.05; margin-bottom:auto; padding-bottom:24px;
+                 background:linear-gradient(90deg,var(--altin2),var(--altin)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+  /* Yakından bakın */
+  .yakin { background:var(--gri); }
+  .yakin-kutu { margin-top:56px; background:#fff; border-radius:28px; padding:28px; }
+  .yakin-gorsel { position:relative; border-radius:14px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.06); aspect-ratio:16/10; background:#fff; }
+  .yakin-gorsel img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top left; opacity:0; transition:opacity .5s ease; }
+  .yakin-gorsel img.aktif { opacity:1; }
+  .sekmeler { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:24px; }
+  .sekmeler button { border:0; background:var(--gri); color:var(--koyu); font:inherit; font-size:15px; padding:9px 18px; border-radius:980px; cursor:pointer; }
+  .sekmeler button.aktif { background:var(--koyu); color:#fff; }
+  .yakin-aciklama { text-align:center; color:var(--soluk); margin:18px auto 0; max-width:640px; min-height:52px; }
+
+  /* Fiyat */
+  .fiyatlar { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:64px; }
+  .paket { border-radius:28px; padding:44px 40px; background:var(--gri); display:flex; flex-direction:column; }
+  .paket.pro { background:#000; color:#f5f5f7; }
+  .paket .ad { font-family:var(--baslik-font); font-size:28px; font-weight:600; }
+  .paket .rozet { font-size:12px; font-weight:600; color:var(--altin2); letter-spacing:.06em; text-transform:uppercase; margin-bottom:8px; min-height:18px; }
+  .paket .tutar { font-family:var(--baslik-font); font-size:56px; font-weight:600; letter-spacing:-.04em; margin-top:18px; line-height:1; }
+  .paket .tutar small { font-size:17px; font-weight:400; color:var(--soluk); letter-spacing:-.01em; }
+  .paket.pro .tutar small, .paket.pro .not { color:var(--soluk2); }
+  .paket .not { color:var(--soluk); font-size:15px; margin-top:10px; }
+  .paket ul { list-style:none; padding:0; margin:30px 0 34px; border-top:1px solid rgba(128,128,128,.25); }
+  .paket li { padding:13px 0; border-bottom:1px solid rgba(128,128,128,.25); font-size:16px; }
+  .paket .dugme { margin-top:auto; align-self:flex-start; }
+  .paket.pro .dugme { background:#f5f5f7; color:#000; } .paket.pro .dugme:hover { background:#fff; }
+  .odeme { display:flex; gap:12px; justify-content:center; align-items:center; margin-top:36px; color:var(--soluk); font-size:15px; text-align:center; flex-wrap:wrap; }
+
+  /* Hakkımızda */
+  .alinti { font-family:var(--baslik-font); font-size:clamp(26px,3.6vw,40px); font-weight:600; line-height:1.2; letter-spacing:-.03em; max-width:880px; margin:0; }
+  .alinti span { color:var(--soluk2); }
+  .ilkeler { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:64px; }
+  .ilkeler b { display:block; font-size:19px; margin-bottom:6px; font-family:var(--baslik-font); font-weight:600; }
+  .ilkeler p { margin:0; color:var(--soluk); }
+
+  /* SSS */
+  .sss { max-width:820px; margin:56px auto 0; border-top:1px solid var(--gri2); }
+  .sss details { border-bottom:1px solid var(--gri2); padding:22px 0; }
+  .sss summary { cursor:pointer; list-style:none; font-family:var(--baslik-font); font-size:21px; font-weight:600; display:flex; justify-content:space-between; gap:20px; letter-spacing:-.02em; }
+  .sss summary::-webkit-details-marker { display:none; }
+  .sss summary::after { content:"+"; font-weight:300; font-size:28px; line-height:1; color:var(--soluk); transition:transform .25s; }
+  .sss details[open] summary::after { transform:rotate(45deg); }
+  .sss p { color:var(--soluk); margin:14px 0 0; max-width:720px; }
+
+  /* Kapanış ve alt bilgi */
+  .kapanis { text-align:center; background:var(--gri); }
+  .kapanis img.simge { width:84px; height:84px; margin:0 auto 26px; border-radius:20px; box-shadow:0 12px 30px -10px rgba(0,0,0,.3); }
+  footer { background:var(--gri); color:var(--soluk); font-size:12.5px; padding:0 0 40px; }
+  footer .kap > div { border-top:1px solid #d2d2d7; padding-top:20px; }
+  footer p { margin:0 0 10px; line-height:1.6; }
+  footer a { color:#424245; margin-right:20px; }
+  footer .alt-satir { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid #d2d2d7; padding-top:14px; margin-top:14px; }
+
+  /* Belirme */
+  .js .belir { opacity:0; transform:translateY(40px); transition:opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); }
+  .js .belir.var { opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce) { .js .belir { opacity:1; transform:none; transition:none; } .laptop-govde { transform:none !important; transition:none; } html { scroll-behavior:auto; } }
+
+  .dar-kir { display:none; }
+  @media (max-width:900px) {
+    .dar-kir { display:inline; }
+    .giris h1 { white-space:normal; font-size:clamp(38px, 9vw, 64px); }
+    .giris { min-height:0; }
+    .ust nav a:not(.hap) { display:none; }
+    section { padding:84px 0; }
+    .bento { grid-template-columns:1fr; } .k2, .k3, .k4, .k6 { grid-column:auto; }
+    .rakamlar, .ilkeler { grid-template-columns:1fr; gap:44px; }
+    .akis { grid-template-columns:1fr 1fr; }
+    .fiyatlar { grid-template-columns:1fr; }
+    .vitrin .yazi { padding:28px 26px 0; } .vitrin img { margin-left:26px; width:calc(100% - 26px); }
+  }
 </style>
 </head>
 <body>
-<header><div class="kap">
-  <div class="logo"><img src="simge.png" alt=""> DosyaTakip</div>
-  <nav><a href="#ozellikler">Özellikler</a><a href="#fiyatlar">Fiyatlar</a><a href="#abonelik">Abonelik</a><a href="#iletisim">İletişim</a></nav>
+
+<header class="ust"><div class="kap">
+  <a class="marka" href="#"><img src="simge.png" alt=""> DosyaTakip</a>
+  <nav><a href="#one-cikanlar">Genel Bakış</a><a href="#ozellikler">Özellikler</a><a href="#guvenlik">Güvenlik</a><a href="#fiyat">Fiyat</a><a href="#sss">SSS</a><a href="kayitlarim.html" title="Kayıtlarınızı tarayıcıdan görüntüleyin">Kayıtlarım</a>
+    <a class="hap indir" href="https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe">İndir</a></nav>
 </div></header>
 
-<main class="kap">
-  <div class="giris">
-    <h1>Dosyalarınız, duruşmalarınız ve müvekkilleriniz tek yerde. Verileriniz yalnızca sizin bilgisayarınızda.</h1>
-    <p class="alt">Avukatlar için Windows programı. Bulut yok, müvekkil sırrınız hiçbir sunucuya gitmez. 30 müvekkile kadar süresiz ücretsiz.</p>
-    <a class="btn" id="indir" href="https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe">Ücretsiz İndir (Windows)</a>
-    <a class="btn iki" href="#fiyatlar">Fiyatları Gör</a>
+<section class="giris" style="padding-bottom:0">
+  <div class="kap">
+    <h1><span>Hukuk büronuz. <br class="dar-kir">Tek ekranda.</span></h1>
+    <p class="alt">Dosya, duruşma, kesin süre, icra ve tahsilat. UYAP evrakını okur, takvimi kendisi doldurur. Verileriniz yalnızca sizin bilgisayarınızda.</p>
+    <div class="dugmeler">
+      <a class="dugme indir" href="https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe">Ücretsiz indirin</a>
+      <a class="bag" href="#one-cikanlar">Daha fazla bilgi</a>
+      <span class="fiyat-kucuk">30 müvekkile kadar ücretsiz · Pro ayda 600 TL</span>
+    </div>
   </div>
-
-  <section class="guven">
-    <h2 style="margin-bottom:8px">Müvekkil sırrı bizim sunucumuza gelmez</h2>
-    <p style="margin:0;color:var(--soluk)">Rakip programların çoğu verinizi kendi bulut sunucularında tutar. DosyaTakip tüm kayıtları şifreli olarak <b>yalnızca sizin bilgisayarınızda</b> saklar. Yapay zekâ özelliklerini kullandığınızda belge, doğrudan bilgisayarınızdan yapay zekâ sağlayıcısına gider; arada bizim sunucumuz yoktur.</p>
-  </section>
-
-  <section id="ozellikler">
-    <h2>Özellikler</h2>
-    <div class="izgara">
-      <div class="kart"><h3>Dosya ve duruşma takibi</h3><p>Esas no, mahkeme, duruşma tarihleri, takvim ve yaklaşan duruşma uyarıları.</p></div>
-      <div class="kart"><h3>Görevler ve süreler</h3><p>Son tarihli görevler, kesin süre takibi, günlük özet.</p></div>
-      <div class="kart"><h3>Belge arşivi</h3><p>PDF, Word, UYAP .udf belgeleri dosyaya bağlı, aranabilir.</p></div>
-      <div class="kart"><h3>WhatsApp hatırlatma</h3><p>Duruşmadan önce müvekkile otomatik WhatsApp hatırlatması; belgeyi tek tıkla müvekkile gönderme.</p></div>
-      <div class="kart"><h3>Kesin süre hesaplayıcı</h3><p>Tebliğden son günü resmî tatil, bayram ve adli tatil kurallarıyla hesaplar, adım adım gösterir.</p></div>
-      <div class="kart"><h3>Yapay zekâ <small style="color:var(--soluk)">(yakında)</small></h3><p>Duruşma zaptından otomatik takvim, dilekçe taslağı ve sizin üslubunuzu öğrenen hukuk hafızası — Pro'ya dahil.</p></div>
-      <div class="kart"><h3>Masraf ve tahsilat</h3><p>Dosya bazında gelir-gider, müvekkil hesap özeti.</p></div>
-      <div class="kart"><h3>Şifreli yedek ve paylaşım</h3><p>Parolalı yedek; meslektaşla şifreli dosya paylaşımı.</p></div>
+  <div class="laptop" id="laptop">
+    <div class="laptop-govde">
+      <div class="ekran"><img src="img/genel-bakis.jpg" alt="DosyaTakip ana ekranı" width="1920" height="1200"></div>
+      <div class="taban"></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="fiyatlar">
-    <h2>Fiyatlar</h2>
-    <div class="izgara">
-      <div class="kart"><h3>Ücretsiz</h3><div class="fiyat">0 TL</div><p>Süre sınırı yok</p>
-        <ul class="liste"><li>30 müvekkile kadar</li><li>Sınırsız dosya ve duruşma</li><li>Takvim, görevler, belgeler</li></ul></div>
-      <div class="kart one"><h3>Pro</h3><div class="fiyat">300 TL <small>/ ay</small></div><p>En çok tercih edilen</p>
-        <ul class="liste"><li>Sınırsız müvekkil</li><li>Tüm özellikler</li><li>Yapay zekâ özellikleri (yakında)</li></ul></div>
+<section id="one-cikanlar" class="one-cikan" style="padding-bottom:90px">
+  <div class="kap"><h2 class="bolum-basligi belir">Öne çıkanlar.</h2></div>
+  <div class="kaydir" id="kaydir">
+    <div class="vitrin"><div class="yazi"><p>Güne tek ekranla başlayın. <span>Bugünkü duruşmalar, yaklaşan kesin süreler, geciken tahsilatlar.</span></p></div><img src="img/genel-bakis.jpg" alt="" loading="lazy"></div>
+    <div class="vitrin"><div class="yazi"><p>Takvim kendiliğinden dolar. <span>Zabıttan okunan duruşma ve süreler, adli tatil ve bayramlara göre hesaplanır.</span></p></div><img src="img/takvim.jpg" alt="" loading="lazy"></div>
+    <div class="vitrin"><div class="yazi"><p>Celse celse duruşma geçmişi. <span>Ara kararlar, kalan gün ve tek tıkla duruşma hazırlığı.</span></p></div><img src="img/dosya-durusmalar.jpg" alt="" loading="lazy"></div>
+    <div class="vitrin"><div class="yazi"><p>İcra takibi, tek panoda. <span>Aşama, alacak ve tahsil edilen tutar bir bakışta.</span></p></div><img src="img/icra.jpg" alt="" loading="lazy"></div>
+    <div class="vitrin"><div class="yazi"><p>Vekâlet ücreti ve masraf. <span>Taksitler, avans ve müvekkile gönderilecek ekstre.</span></p></div><img src="img/masraflar.jpg" alt="" loading="lazy"></div>
+    <div class="vitrin"><div class="yazi"><p>İlişki haritası. <span>Hangi tanık, bilirkişi, karşı taraf hangi dosyada.</span></p></div><img src="img/harita.jpg" alt="" loading="lazy"></div>
+  </div>
+  <div class="kaydir-dugme"><button type="button" aria-label="Önceki" data-yon="-1">‹</button><button type="button" aria-label="Sonraki" data-yon="1">›</button></div>
+</section>
+
+<section id="guvenlik" class="siyah">
+  <div class="kap ortala">
+    <h2 class="bolum-basligi belir">Müvekkil sırrı.<br><span>Sizin bilgisayarınızda.</span></h2>
+    <p class="bolum-alt belir">DosyaTakip'in sunucusu yok. Kayıtlarınız şifreli olarak bilgisayarınızda durur; dava ve müvekkil bilgileri bize hiçbir zaman gelmez.</p>
+    <div class="rakamlar belir">
+      <div class="rakam"><b>0</b><span>sunucu. Verileriniz bizde değil.</span></div>
+      <div class="rakam"><b>AES-256</b><span>şifreli veritabanı ve yedek.</span></div>
+      <div class="rakam"><b>Maskeli</b><span>buluta giden metinde ad, TC no, adres yok.</span></div>
     </div>
-    <p style="color:var(--soluk)">Abonelik biterse program kilitlenmez; ücretsiz sürümle çalışmaya devam eder, kayıtlarınız silinmez.</p>
-  </section>
+    <div class="akis belir">
+      <div><b>Bilgisayarınızda</b>Tüm kayıtlar ve belgeler, şifreli.</div>
+      <div><b>Google Drive'ınızda</b>Yalnızca şifreli yedek; anahtarı parolanız.</div>
+      <div><b>Yapay zekâda</b>Yalnızca siz açarsanız, maskelenmiş.</div>
+      <div><b>Bizde</b>Hiçbir müvekkil verisi.</div>
+    </div>
+  </div>
+</section>
 
-  <section id="abonelik">
-    <h2>Nasıl abone olunur?</h2>
-    <ol class="adim">
-      <li>Programı indirip kurun, hesabınızı oluşturun.</li>
-      <li>Programda <b>Abonelik</b> sayfasındaki talep mesajını kopyalayıp bize gönderin.</li>
-      <li>Aylık ücreti havale/EFT ile ödeyin (hesap bilgisi talebinize yanıt olarak iletilir).</li>
-      <li>Size bilgisayarınıza özel abonelik anahtarı gönderilir; programa yapıştırın, hepsi bu.</li>
-    </ol>
-  </section>
+<section id="ozellikler">
+  <div class="kap">
+    <h2 class="bolum-basligi belir">Bir büronun ihtiyacı.<br>Tek programda.</h2>
+    <div class="bento">
+      <div class="karo k4 resimli belir"><h3>Dosyanın tamamı tek sayfada.</h3><p>Taraflar, duruşmalar, süreler, belgeler, masraflar ve notlar — her biri kendi sekmesinde.</p><img src="img/dosya.jpg" alt="" loading="lazy"></div>
+      <div class="karo k2 koyu belir"><div class="buyuk-rakam">2 dk</div><h3>Kurulum.</h3><p>İndirin, hesabınızı açın, çalışmaya başlayın. Kart bilgisi istenmez.</p></div>
+      <div class="karo k2 belir"><div class="simge">📥</div><h3>UYAP gelen evrak.</h3><p>İndirdiğiniz .udf ve PDF yakalanır, doğru dosyaya önerilir.</p></div>
+      <div class="karo k2 belir"><div class="simge">⏱</div><h3>Kesin süre hesabı.</h3><p>HMK, adli tatil, resmî tatil ve bayramlarla son gün.</p></div>
+      <div class="karo k2 belir"><div class="simge">🔎</div><h3>Dosya denetçisi.</h3><p>Eksik belge, çelişen ifade ve kronoloji — kaynaklı.</p></div>
+      <div class="karo k3 belir"><div class="simge">✍️</div><h3>Kaynak gösteren dilekçe.</h3><p>Biçim önceki dilekçelerinizden; her paragrafın dayandığı belge ve sayfa yanında.</p></div>
+      <div class="karo k3 belir"><div class="simge">☁️</div><h3>Büroda ve evde.</h3><p>Aynı kullanıcı adı ve parolayla başka bilgisayardan girin; kayıtlarınız Google Drive'dan şifreli gelir.</p></div>
+      <div class="karo k6 koyu belir" style="min-height:220px"><div class="simge">🖥</div><h3>Yapay zekâ, bilgisayarınızda.</h3><p>Ekran kartınızda çalışan model zabıttan duruşma ve süreleri takvime işler. İnternet gerekmez, veri dışarı çıkmaz. İsterseniz kendi Gemini, OpenAI veya Anthropic hesabınızı bağlarsınız; istekler bizden geçmez.</p></div>
+    </div>
+  </div>
+</section>
 
-  <section id="iletisim">
-    <h2>İletişim</h2>
-    <p>Satış ve destek: <a href="mailto:akyldzveysel@gmail.com">akyldzveysel@gmail.com</a></p>
-  </section>
-</main>
+<section class="yakin">
+  <div class="kap ortala">
+    <h2 class="bolum-basligi belir">Yakından bakın.</h2>
+    <div class="yakin-kutu belir">
+      <div class="yakin-gorsel" id="yakin-gorsel">
+        <img class="aktif" src="img/genel-bakis.jpg" alt="Genel bakış" loading="lazy">
+        <img src="img/dosyalar.jpg" alt="Dosyalar" loading="lazy">
+        <img src="img/dosya-surec.jpg" alt="Dava süreci" loading="lazy">
+        <img src="img/takvim.jpg" alt="Takvim" loading="lazy">
+        <img src="img/icra.jpg" alt="İcra" loading="lazy">
+        <img src="img/dilekce.jpg" alt="Dilekçe" loading="lazy">
+      </div>
+      <div class="sekmeler" id="sekmeler">
+        <button class="aktif" data-a="Güne başladığınız ekran: duruşmalar, görevler, bekleyen ödemeler ve büronuzun grafikleri.">Genel Bakış</button>
+        <button data-a="Tüm dosyalar; mahkeme, esas no, dava türü, durum ve sonraki duruşmaya göre arayın ve süzün.">Dosyalar</button>
+        <button data-a="Her davanın aşamaları: dilekçeler, ön inceleme, tahkikat, karar — nerede olduğunuz her an belli.">Süreç</button>
+        <button data-a="Duruşmalar, kesin süreler, görevler ve ödeme tarihleri tek takvimde, renklerle ayrılmış.">Takvim</button>
+        <button data-a="İcra dosyaları: takip türü, aşama, alacak ve tahsil edilen tutar.">İcra</button>
+        <button data-a="Şablonlardan dilekçe ve müvekkile bilgi yazısı; Word'e tek tıkla aktarın.">Dilekçe</button>
+      </div>
+      <p class="yakin-aciklama" id="yakin-aciklama">Güne başladığınız ekran: duruşmalar, görevler, bekleyen ödemeler ve büronuzun grafikleri.</p>
+    </div>
+  </div>
+</section>
 
-<footer><div class="kap">© 2026 DosyaTakip · Verileriniz sizindir.</div></footer>
+<section id="fiyat">
+  <div class="kap">
+    <h2 class="bolum-basligi belir ortala">Basit fiyat.<br>Gizli ücret yok.</h2>
+    <div class="fiyatlar belir">
+      <div class="paket">
+        <div class="rozet"></div>
+        <div class="ad">Ücretsiz</div>
+        <div class="tutar">0 TL</div>
+        <div class="not">Süre sınırı yok.</div>
+        <ul><li>30 müvekkile kadar</li><li>Dosya, duruşma, takvim, süre hesabı</li><li>Tahsilat, icra, UYAP gelen evrak</li><li>Drive yedeği, başka bilgisayardan giriş</li><li>Bilgisayarınızda yapay zekâ ile belge analizi</li></ul>
+        <a class="dugme indir" href="https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe">Ücretsiz indirin</a>
+      </div>
+      <div class="paket pro">
+        <div class="rozet">Önerilen</div>
+        <div class="ad">Pro</div>
+        <div class="tutar">600 TL <small>/ ay</small></div>
+        <div class="not">KDV dahil. Yıllık 6.000 TL — 2 ay hediye.</div>
+        <ul><li>Sınırsız müvekkil ve dosya</li><li>Bilgisayarınızda tüm yapay zekâ: denetim, duruşma hazırlığı, dilekçe</li><li>Kendi hesabınızla bulut yapay zekâ</li><li>Meslektaşla şifreli paylaşım</li><li>Kayıtlarınız her zaman sizinle kalır</li></ul>
+        <a class="dugme indir" href="https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe">İndirin ve Pro'ya geçin</a>
+      </div>
+    </div>
+    <div class="odeme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span>Kredi veya banka kartıyla, sanal POS üzerinden güvenli ödeme. Kart bilgileriniz bize gelmez; faturanız e-postanıza gönderilir.</span>
+    </div>
+  </div>
+</section>
+
+<section id="hakkimizda" style="background:var(--gri)">
+  <div class="kap">
+    <p class="alinti belir">Türkiye'deki avukatların gerçek iş akışına göre tasarlandı. <span>UYAP evrakı, HMK süreleri, adli tatil, icra ve vekâlet ücreti — hepsi Türk hukuk pratiğine göre.</span></p>
+    <div class="ilkeler belir">
+      <div><b>Verileriniz sizindir.</b><p>Kayıtlarınız her zaman sizde kalır; dilediğiniz an tümünü dışa aktarabilirsiniz.</p></div>
+      <div><b>Karar avukatındır.</b><p>Yapay zekâ taslak hazırlar; her bulgu kaynağıyla gösterilir, belgede olmayan tarih takvime girmez.</p></div>
+      <div><b>Doğrudan destek.</b><p>Sorularınıza program içinden veya e-postayla, doğrudan geliştiricilerden yanıt.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="sss">
+  <div class="kap">
+    <h2 class="bolum-basligi belir ortala">Sık sorulanlar.</h2>
+    <div class="sss">
+      <details><summary>Pro'ya nasıl geçerim, nasıl öderim?</summary>
+        <p>Programdaki <b>Pro'ya Geç</b> sayfasından aylık veya yıllık planı seçin. Açılan güvenli ödeme sayfasında kredi ya da banka kartınızla ödersiniz. Ödeme onaylanınca bilgisayarınıza özel abonelik anahtarı e-postanıza gelir.</p></details>
+      <details><summary>Başka bir bilgisayardan girebilir miyim?</summary>
+        <p>Evet. İlk bilgisayarda buluta (Google Drive / OneDrive) kaydetmeyi açın. Diğer bilgisayara programı kurup aynı kullanıcı adı ve parolayla girin; kayıtlarınız kendiliğinden gelir.</p></details>
+      <details><summary>Bilgisayarım bozulursa ne olur?</summary>
+        <p>Bulut yedeği açıksa yeni bilgisayara programı kurup aynı hesapla girmeniz yeterli. Yedekler parolanızla şifrelidir; Google dahil kimse açamaz.</p></details>
+      <details><summary>Abonelik biterse kayıtlarım ne olur?</summary>
+        <p>Kayıtlarınız her zaman güvende kalır; hiçbir şey silinmez. Dilediğiniz an aboneliğinizi yenileyip kaldığınız yerden devam edebilir ya da tüm dosya ve belgelerinizi dışa aktarıp yanınıza alabilirsiniz. Bu sürede program ücretsiz sürümle çalışmayı sürdürür.</p></details>
+      <details><summary>Bilgisayarımda yapay zekâ çalışır mı?</summary>
+        <p>Program ekran kartınızı ölçüp uygun modeli önerir. 4 GB ekran kartı belge analizi için yeterlidir; denetim ve dilekçe için 8–12 GB önerilir. Daha zayıf bilgisayarlarda kendi yapay zekâ hesabınızı bağlayabilirsiniz.</p></details>
+      <details><summary>UYAP'a otomatik giriş yapıyor mu?</summary>
+        <p>Hayır. UYAP giriş için e-imza ister. Evrakı her zamanki gibi indirirsiniz; program İndirilenler klasöründen yakalayıp doğru dosyaya işler.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="kapanis">
+  <div class="kap">
+    <img class="simge belir" src="simge.png" alt="">
+    <h2 class="bolum-basligi belir">Bugün başlayın.</h2>
+    <p class="bolum-alt belir" style="margin-left:auto;margin-right:auto">Kurulum iki dakika. 30 müvekkile kadar süresiz ücretsiz.</p>
+    <div class="dugmeler belir">
+      <a class="dugme indir" href="https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe">Windows için indirin</a>
+      <a class="bag" href="mailto:akyldzveysel@gmail.com">Bize yazın</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="kap"><div>
+  <p>Yapay zekâ çıktıları taslaktır; hukuki değerlendirme ve son kontrol avukata aittir. Pro fiyatı KDV dahildir. Abonelik kendiliğinden yenilenmez.</p>
+  <p>Satış ve destek: <a href="mailto:akyldzveysel@gmail.com">akyldzveysel@gmail.com</a></p>
+  <div class="alt-satir">
+    <span>© 2026 DosyaTakip. Verileriniz sizindir.</span>
+    <span><a href="gizlilik.html">Gizlilik ve KVKK</a><a href="kosullar.html" style="margin-right:0">Kullanım ve Abonelik Koşulları</a></span>
+  </div>
+</div></div></footer>
+
 <script>
-  // İndirme bağlantısı: GitHub Releases'teki en son kurulum dosyası (sürüm.json'dan okunur, yoksa Releases sayfası)
-  fetch("surum.json").then(r => r.json()).then(v => { if (v.indir) document.getElementById("indir").href = v.indir; })
-    .catch(() => {});
+  fetch("surum.json").then(r => r.json()).then(v => { if (v.indir) document.querySelectorAll("a.indir").forEach(a => a.href = v.indir); }).catch(() => {});
+
+  // Bölümler kaydırdıkça belirir (ekranda olan hemen görünür)
+  const goz = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("var"); goz.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll(".belir").forEach(el => { if (el.getBoundingClientRect().top < innerHeight * .9) el.classList.add("var"); else goz.observe(el); });
+
+  // Bilgisayar: yazı bloğunun gerçek yüksekliğine göre ilk ekrana sığacak boyut
+  function sigdir() { const y = document.querySelector(".giris .kap"); document.documentElement.style.setProperty("--yazi-yuk", (y.offsetHeight + 90) + "px"); }
+  sigdir(); addEventListener("resize", sigdir);
+
+  // Dizüstü ekranı açılır
+  setTimeout(() => document.getElementById("laptop").classList.add("acik"), 150);
+
+  // Öne çıkanlar: oklarla kaydır
+  const kaydir = document.getElementById("kaydir");
+  document.querySelectorAll(".kaydir-dugme button").forEach(b => b.addEventListener("click", () => {
+    const k = kaydir.querySelector(".vitrin"); kaydir.scrollBy({ left: (k.offsetWidth + 22) * +b.dataset.yon, behavior: "smooth" });
+  }));
+
+  // Yakından bakın: sekmeler
+  const resimler = [...document.querySelectorAll("#yakin-gorsel img")], aciklama = document.getElementById("yakin-aciklama");
+  document.querySelectorAll("#sekmeler button").forEach((b, i, hepsi) => b.addEventListener("click", () => {
+    hepsi.forEach(x => x.classList.toggle("aktif", x === b));
+    resimler.forEach((r, j) => r.classList.toggle("aktif", j === i));
+    aciklama.textContent = b.dataset.a;
+  }));
 </script>
 </body>
 </html>

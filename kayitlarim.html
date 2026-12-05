@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Bu sayfa hiçbir sunucuya bağlanamaz: dosyanız yalnız bu tarayıcıda çözülür. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Kayıtlarım — DosyaTakip</title>
+<link rel="icon" href="simge.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#f3f4f7;color:#1c2333;line-height:1.5}
+a{color:#1b2a4a}
+.ust{position:sticky;top:0;z-index:5;background:#1b2a4a;color:#fff}
+.ust .ic{display:flex;align-items:center;gap:12px;height:58px}
+.marka{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:700;font-size:17px}
+.marka img{width:26px;height:26px;border-radius:6px}
+.ust .bosluk{flex:1}.ust .kim{font-size:13px;opacity:.85;text-align:right;line-height:1.2}
+.ust button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+.ic{max-width:1080px;margin:0 auto;padding:0 16px}
+.sekmeler{background:#fff;border-bottom:1px solid #e3e6ec;position:sticky;top:58px;z-index:4}
+.sekmeler .ic{display:flex;gap:4px;overflow-x:auto}
+.sekmeler a{padding:13px 14px;text-decoration:none;color:#5a6274;font-weight:600;font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+.sekmeler a.sec{color:#1b2a4a;border-color:#b08d3c}
+main{padding:18px 0 60px}
+.kart{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+h1{font-size:24px;margin:0 0 6px;color:#1b2a4a}h2{font-size:17px;margin:0 0 12px;color:#1b2a4a}h3{font-size:15px;margin:16px 0 8px}
+.soluk{color:#667085;font-size:13px}
+.izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.sayi{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}.sayi b{display:block;font-size:24px;color:#1b2a4a}.sayi span{font-size:13px;color:#667085}
+.liste{list-style:none;margin:0;padding:0}
+.liste li{padding:10px 2px;border-bottom:1px solid #eef0f4;display:flex;gap:10px;align-items:flex-start}
+.liste li:last-child{border-bottom:0}
+.liste a.satir{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:inherit;width:100%}
+.tarih{min-width:84px;font-weight:600;font-size:13px;color:#1b2a4a}.tarih small{display:block;font-weight:400;color:#667085}
+.govde{flex:1;min-width:0}.govde b{word-wrap:break-word}.govde .soluk{display:block}
+.etiket{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;margin-right:4px;background:#eef0f4;color:#344054}
+.e-durusma{background:#fde8e7;color:#b42318}.e-sure{background:#fff0e5;color:#b93815}.e-gorev{background:#e6effc;color:#1b5fb8}.e-etkinlik{background:#efebfb;color:#5b4bb7}
+.e-gecikti{background:#b42318;color:#fff}.e-tamam{background:#e7f6ec;color:#067647}
+.ara{width:100%;border:1px solid #cfd4de;border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;margin-bottom:12px;background:#fff}
+.alanlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px}
+.alanlar div{padding:6px 0;border-bottom:1px solid #f0f1f4}.alanlar span{display:block;font-size:12px;color:#667085}
+.metin{white-space:pre-wrap;word-wrap:break-word}
+.geri{display:inline-block;margin-bottom:10px;font-size:14px;text-decoration:none}
+.btn{display:inline-block;background:#1b2a4a;color:#fff;border:0;border-radius:10px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn.ik{background:#fff;color:#1b2a4a;border:1px solid #1b2a4a}
+.giris{max-width:520px;margin:30px auto}
+.surukle{border:2px dashed #c3c9d5;border-radius:14px;padding:26px 16px;text-align:center;background:#fafbfc;cursor:pointer}
+.surukle.uzerinde{border-color:#b08d3c;background:#fdf8ec}
+input[type=password]{width:100%;border:1px solid #cfd4de;border-radius:10px;padding:12px;font:inherit;font-size:16px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+.hata{color:#b42318;font-size:14px;margin-top:10px}.guven{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#475467;background:#f0f6ff;border-radius:10px;padding:10px 12px;margin-top:14px}
+.filtre{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.filtre button{border:1px solid #cfd4de;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.filtre .sec{background:#1b2a4a;color:#fff;border-color:#1b2a4a}
+.salt{font-size:12px;background:#fff7e0;color:#7a5b10;border-radius:8px;padding:6px 10px;display:block;width:fit-content;margin-bottom:12px}
+@media(max-width:600px){.tarih{min-width:70px}h1{font-size:20px}.ust .kim{display:none}}
+</style>
+</head>
+<body>
+<div id="k"></div>
+<script>
+"use strict";
+/* ============ scrypt (RFC 7914) — programın hesap parolası sarmalıyla aynı: N=2^15, r=8, p=1 ============ */
+function R(a, b) { return (a << b) | (a >>> (32 - b)); }
+function salsa8(B) {
+  var x0 = B[0], x1 = B[1], x2 = B[2], x3 = B[3], x4 = B[4], x5 = B[5], x6 = B[6], x7 = B[7],
+      x8 = B[8], x9 = B[9], x10 = B[10], x11 = B[11], x12 = B[12], x13 = B[13], x14 = B[14], x15 = B[15];
+  for (var i = 0; i < 8; i += 2) {
+    x4 ^= R(x0 + x12 | 0, 7); x8 ^= R(x4 + x0 | 0, 9); x12 ^= R(x8 + x4 | 0, 13); x0 ^= R(x12 + x8 | 0, 18);
+    x9 ^= R(x5 + x1 | 0, 7); x13 ^= R(x9 + x5 | 0, 9); x1 ^= R(x13 + x9 | 0, 13); x5 ^= R(x1 + x13 | 0, 18);
+    x14 ^= R(x10 + x6 | 0, 7); x2 ^= R(x14 + x10 | 0, 9); x6 ^= R(x2 + x14 | 0, 13); x10 ^= R(x6 + x2 | 0, 18);
+    x3 ^= R(x15 + x11 | 0, 7); x7 ^= R(x3 + x15 | 0, 9); x11 ^= R(x7 + x3 | 0, 13); x15 ^= R(x11 + x7 | 0, 18);
+    x1 ^= R(x0 + x3 | 0, 7); x2 ^= R(x1 + x0 | 0, 9); x3 ^= R(x2 + x1 | 0, 13); x0 ^= R(x3 + x2 | 0, 18);
+    x6 ^= R(x5 + x4 | 0, 7); x7 ^= R(x6 + x5 | 0, 9); x4 ^= R(x7 + x6 | 0, 13); x5 ^= R(x4 + x7 | 0, 18);
+    x11 ^= R(x10 + x9 | 0, 7); x8 ^= R(x11 + x10 | 0, 9); x9 ^= R(x8 + x11 | 0, 13); x10 ^= R(x9 + x8 | 0, 18);
+    x12 ^= R(x15 + x14 | 0, 7); x13 ^= R(x12 + x15 | 0, 9); x14 ^= R(x13 + x12 | 0, 13); x15 ^= R(x14 + x13 | 0, 18);
+  }
+  B[0] = B[0] + x0 | 0; B[1] = B[1] + x1 | 0; B[2] = B[2] + x2 | 0; B[3] = B[3] + x3 | 0; B[4] = B[4] + x4 | 0; B[5] = B[5] + x5 | 0;
+  B[6] = B[6] + x6 | 0; B[7] = B[7] + x7 | 0; B[8] = B[8] + x8 | 0; B[9] = B[9] + x9 | 0; B[10] = B[10] + x10 | 0; B[11] = B[11] + x11 | 0;
+  B[12] = B[12] + x12 | 0; B[13] = B[13] + x13 | 0; B[14] = B[14] + x14 | 0; B[15] = B[15] + x15 | 0;
+}
+function blockMix(B, Y, X, r) {
+  X.set(B.subarray((2 * r - 1) * 16, 2 * r * 16));
+  for (var i = 0; i < 2 * r; i++) {
+    for (var j = 0; j < 16; j++) X[j] ^= B[i * 16 + j];
+    salsa8(X);
+    Y.set(X, i * 16);
+  }
+  for (i = 0; i < r; i++) {
+    B.set(Y.subarray(2 * i * 16, (2 * i + 1) * 16), i * 16);
+    B.set(Y.subarray((2 * i + 1) * 16, (2 * i + 2) * 16), (i + r) * 16);
+  }
+}
+function baytlardanSozcuk(b) { var dv = new DataView(b.buffer, b.byteOffset, b.byteLength), u = new Uint32Array(b.length / 4); for (var i = 0; i < u.length; i++) u[i] = dv.getUint32(i * 4, true); return u; }
+function sozcuktenBayt(u) { var b = new Uint8Array(u.length * 4), dv = new DataView(b.buffer); for (var i = 0; i < u.length; i++) dv.setUint32(i * 4, u[i], true); return b; }
+async function pbkdf2(parola, tuz, uzunluk) {
+  var k = await crypto.subtle.importKey("raw", parola, "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: tuz, iterations: 1, hash: "SHA-256" }, k, uzunluk * 8));
+}
+async function scrypt(parola, tuz, N, r, p, uzunluk) {
+  var B = await pbkdf2(parola, tuz, p * 128 * r), w = 32 * r;
+  var V = new Uint32Array(w * N), Y = new Uint32Array(w), X = new Uint32Array(16);
+  for (var q = 0; q < p; q++) {
+    var bl = baytlardanSozcuk(B.subarray(q * 128 * r, (q + 1) * 128 * r));
+    for (var i = 0; i < N; i++) { V.set(bl, i * w); blockMix(bl, Y, X, r); }
+    for (i = 0; i < N; i++) {
+      var j = bl[(2 * r - 1) * 16] & (N - 1);
+      for (var t = 0; t < w; t++) bl[t] ^= V[j * w + t];
+      blockMix(bl, Y, X, r);
+    }
+    B.set(sozcuktenBayt(bl), q * 128 * r);
+  }
+  return pbkdf2(parola, B, uzunluk);
+}
+/* ============ Çözme ============ */
+var YEDEK_IMZA = new TextEncoder().encode("AVKYDK1\n"), WEB_IMZA = new TextEncoder().encode("AVKWEB1");
+function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+async function dekCoz(sarili, parola) {
+  var p = b64(sarili);
+  for (var i = 0; i < YEDEK_IMZA.length; i++) if (p[i] !== YEDEK_IMZA[i]) throw new Error("bicim");
+  var g = p.subarray(YEDEK_IMZA.length), tuz = g.slice(0, 16), nonce = g.slice(16, 28), ct = g.slice(28);
+  var ham = await scrypt(new TextEncoder().encode(parola), tuz, 32768, 8, 1, 32);
+  var k = await crypto.subtle.importKey("raw", ham, "AES-GCM", false, ["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce, additionalData: YEDEK_IMZA }, k, ct));
+}
+async function icerikCoz(paket, dek) {
+  var h = b64(paket), k = await crypto.subtle.importKey("raw", dek, "AES-GCM", false, ["decrypt"]);
+  var gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv: h.slice(0, 12), additionalData: WEB_IMZA }, k, h.slice(12));
+  var akim = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(akim).text());
+}
+async function ac(dosya, girdi) {
+  var son;
+  var denemeler = [[dosya.dek_parola, girdi]];
+  if (dosya.dek_kurtarma) denemeler.push([dosya.dek_kurtarma, girdi.trim().toUpperCase()]);
+  for (var i = 0; i < denemeler.length; i++) {
+    if (!denemeler[i][0]) continue;
+    try { return await icerikCoz(dosya.veri, await dekCoz(denemeler[i][0], denemeler[i][1])); } catch (e) { son = e; }
+  }
+  throw son || new Error("parola");
+}
+/* ============ Arayüz ============ */
+var V = null, IDX = null, DOSYA = null, filtre = "acik";
+var AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"], GUNLER = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+var KAPALI = ["Kapandı", "Kesinleşti"];  // app.KAPALI_DURUMLAR ile aynı
+function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function ekle(ust) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) ust.appendChild(arguments[i]); return ust; }
+function bugun() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function gunEkle(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function trT(t) { if (!t) return ""; var p = String(t).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : t; }
+function kisaT(t) { var d = new Date(String(t).slice(0, 10) + "T12:00:00"); return isNaN(d) ? t : d.getDate() + " " + AYLAR[d.getMonth()]; }
+function gunAdi(t) { var d = new Date(String(t).slice(0, 10) + "T12:00:00"); return isNaN(d) ? "" : GUNLER[d.getDay()]; }
+function tl(n) { n = Math.round((+n || 0) * 100) / 100; var p = n.toFixed(2).split("."); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (p[1] === "00" ? "" : "," + p[1]) + " ₺"; }
+function kucuk(s) { return String(s || "").toLocaleLowerCase("tr"); }
+function acikMi(d) { return KAPALI.indexOf(d.durum) < 0; }
+function dosyaAdi(d) { return [d.esas_no, d.mahkeme].filter(Boolean).join(" · ") || d.buro_no || d.konu || ("Dosya #" + d.id); }
+
+function indeksle() {
+  IDX = { m: {}, d: {}, mDosya: {}, du: {}, s: {}, g: {}, n: {}, mn: {}, b: {}, x: {} };
+  V.m.forEach(function (m) { IDX.m[m.id] = m; });
+  V.d.forEach(function (d) { IDX.d[d.id] = d; (IDX.mDosya[d.muvekkil_id] = IDX.mDosya[d.muvekkil_id] || []).push(d); });
+  ["du", "s", "g", "n", "b", "x"].forEach(function (t) { (V[t] || []).forEach(function (r) { var k = r.dosya_id == null ? "_" : r.dosya_id; (IDX[t][k] = IDX[t][k] || []).push(r); }); });
+  (V.mn || []).forEach(function (r) { (IDX.mn[r.muvekkil_id] = IDX.mn[r.muvekkil_id] || []).push(r); });
+}
+function muvAdi(did) { var d = IDX.d[did], m = d && IDX.m[d.muvekkil_id]; return m ? m.ad_soyad : ""; }
+
+/* ---- giriş ---- */
+function girisEkrani(hata) {
+  var k = document.getElementById("k"); k.innerHTML = "";
+  var u = el("div", "ust"), ui = el("div", "ic"), mk = el("a", "marka"); mk.href = "./";
+  var im = el("img"); im.src = "simge.png"; im.alt = ""; ekle(mk, im, document.createTextNode("DosyaTakip"));
+  ekle(k, ekle(u, ekle(ui, mk)));
+  var g = el("div", "ic giris"), c = el("div", "kart");
+  ekle(c, el("h1", null, "Kayıtlarım"), el("p", "soluk", "Bilgisayarınızdan uzaktayken müvekkil, dosya, duruşma ve görevlerinizi görüntüleyin (salt okunur)."));
+  ekle(c, el("label", null, "1. Kayıt dosyanızı seçin"));
+  var s = el("div", "surukle"), inp = el("input"); inp.type = "file"; inp.accept = ".json,application/json"; inp.hidden = true;
+  var sy = el("div", null, DOSYA ? "✓ " + DOSYA.ad : "Dosya seçmek için dokunun veya buraya sürükleyin");
+  ekle(s, sy, el("div", "soluk", "Google Drive / OneDrive › DosyaTakip Yedek › dosyatakip_kayitlarim_…json"), inp);
+  s.onclick = function () { inp.click(); };
+  s.ondragover = function (e) { e.preventDefault(); s.classList.add("uzerinde"); };
+  s.ondragleave = function () { s.classList.remove("uzerinde"); };
+  s.ondrop = function (e) { e.preventDefault(); s.classList.remove("uzerinde"); if (e.dataTransfer.files[0]) oku(e.dataTransfer.files[0]); };
+  inp.onchange = function () { if (inp.files[0]) oku(inp.files[0]); };
+  c.appendChild(s);
+  var f = el("form"); ekle(f, el("label", null, "2. Program parolanız (veya kurtarma kodunuz)"));
+  var p = el("input"); p.type = "password"; p.autocomplete = "current-password"; f.appendChild(p);
+  var h = el("div", "hata", hata || ""), b = el("button", "btn", "Aç"); b.style.marginTop = "14px"; b.style.width = "100%";
+  ekle(f, h, b); c.appendChild(f);
+  var gv = el("div", "guven"); ekle(gv, el("span", null, "🔒"), el("span", null, "Dosyanız ve parolanız bu cihazdan hiçbir yere gönderilmez; çözme işlemi tamamen tarayıcınızda yapılır. Sayfayı kapattığınızda hiçbir iz kalmaz."));
+  c.appendChild(gv);
+  ekle(g, c, el("p", "soluk", "Kayıt dosyası, programda bulut yedeği açıkken her yedeklemede kendiliğinden güncellenir. Değişiklik yapmak için programı kullanın."));
+  k.appendChild(g);
+  function oku(dosya) {
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var j = JSON.parse(r.result);
+        if (j.tur !== "dosyatakip-kayitlarim") throw 0;
+        DOSYA = { ad: dosya.name, j: j }; sy.textContent = "✓ " + dosya.name + (j.uretim ? " (" + j.uretim + ")" : ""); h.textContent = ""; p.focus();
+      } catch (e) { DOSYA = null; sy.textContent = "Dosya seçmek için dokunun veya buraya sürükleyin"; h.textContent = "Bu bir DosyaTakip kayıt dosyası değil (dosyatakip_kayitlarim_…json seçin)."; }
+    };
+    r.readAsText(dosya);
+  }
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    if (!DOSYA) { h.textContent = "Önce kayıt dosyanızı seçin."; return; }
+    if (!p.value) { h.textContent = "Parolanızı yazın."; return; }
+    if (typeof DecompressionStream === "undefined") { h.textContent = "Tarayıcınız eski; lütfen güncelleyin (Chrome, Edge, Safari 16.4+, Firefox 113+)."; return; }
+    b.disabled = true; b.textContent = "Açılıyor… (birkaç saniye)"; h.textContent = "";
+    setTimeout(function () {
+      ac(DOSYA.j, p.value).then(function (v) { V = v; p.value = ""; indeksle(); if (!location.hash) location.hash = "#ozet"; else ciz(); })
+        .catch(function () { b.disabled = false; b.textContent = "Aç"; h.textContent = "Parola veya kurtarma kodu yanlış."; });
+    }, 30);
+  };
+}
+
+/* ---- ana görünüm ---- */
+function iskelet(sekme) {
+  var k = document.getElementById("k"); k.innerHTML = "";
+  var u = el("div", "ust"), ui = el("div", "ic"), mk = el("a", "marka"); mk.href = "#ozet";
+  var im = el("img"); im.src = "simge.png"; im.alt = ""; ekle(mk, im, document.createTextNode("Kayıtlarım"));
+  var kim = el("div", "kim"); ekle(kim, el("div", null, V.ad || DOSYA.j.kadi || ""), el("div", null, "Kayıt: " + (V.uretim || "")));
+  var kl = el("button", null, "Kilitle"); kl.onclick = kilitle;
+  ekle(k, ekle(u, ekle(ui, mk, el("div", "bosluk"), kim, kl)));
+  var sk = el("div", "sekmeler"), si = el("div", "ic");
+  [["ozet", "Özet"], ["takvim", "Takvim"], ["dosyalar", "Dosyalar"], ["muvekkiller", "Müvekkiller"], ["gorevler", "Görevler"]].forEach(function (x) {
+    var a = el("a", x[0] === sekme ? "sec" : null, x[1]); a.href = "#" + x[0]; si.appendChild(a);
+  });
+  ekle(k, ekle(sk, si));
+  var m = el("main"), mi = el("div", "ic"); ekle(k, ekle(m, mi));
+  mi.appendChild(el("div", "salt", "Salt okunur · " + (V.uretim || "") + " tarihli kayıt"));
+  return mi;
+}
+function satir(tarih, alt, etiketler, baslik, aciklama, bag) {
+  var li = el("li"), kap = bag ? el("a", "satir") : li;
+  if (bag) { kap.href = bag; li.appendChild(kap); }
+  var t = el("div", "tarih", tarih || ""); if (alt) t.appendChild(el("small", null, alt));
+  var g = el("div", "govde"); (etiketler || []).forEach(function (e) { g.appendChild(el("span", "etiket " + (e[1] || ""), e[0])); });
+  ekle(g, el("b", null, baslik || ""), aciklama ? el("span", "soluk", aciklama) : null);
+  ekle(kap, t, g);
+  return li;
+}
+function olaylar(bas, bit) {
+  var l = [];
+  V.du.forEach(function (x) { if (x.tarih >= bas && x.tarih <= bit) l.push({ t: x.tarih, s: x.saat, tur: "durusma", et: "Duruşma", b: muvAdi(x.dosya_id) + " · " + (IDX.d[x.dosya_id] ? dosyaAdi(IDX.d[x.dosya_id]) : ""), a: x.aciklama, ok: !!x.sonuc, bag: "#d/" + x.dosya_id }); });
+  V.s.forEach(function (x) { if (x.son_gun >= bas && x.son_gun <= bit) l.push({ t: x.son_gun, tur: "sure", et: "Süre", b: x.aciklama || "Süre", a: muvAdi(x.dosya_id), ok: !!x.tamamlandi, bag: "#d/" + x.dosya_id }); });
+  V.g.forEach(function (x) { if (x.son_tarih && x.son_tarih >= bas && x.son_tarih <= bit) l.push({ t: x.son_tarih, tur: "gorev", et: "Görev", b: x.baslik, a: x.dosya_id ? muvAdi(x.dosya_id) : "", ok: !!x.tamamlandi, bag: x.dosya_id ? "#d/" + x.dosya_id : null }); });
+  (V.e || []).forEach(function (x) { if (!x.tekrar && x.tarih >= bas && x.tarih <= bit) l.push({ t: x.tarih, s: x.bas_saat, tur: "etkinlik", et: "Etkinlik", b: x.baslik, a: x.yer, ok: !!x.tamamlandi }); });
+  return l.sort(function (a, b) { return (a.t + (a.s || "99")).localeCompare(b.t + (b.s || "99")); });
+}
+function olaySatiri(o) {
+  var et = [[o.et, "e-" + o.tur]]; if (o.ok) et.push(["Tamam", "e-tamam"]); else if (o.t < bugun() && o.tur !== "durusma" && o.tur !== "etkinlik") et.push(["Gecikti", "e-gecikti"]);
+  return satir(kisaT(o.t), gunAdi(o.t) + (o.s ? " " + o.s : ""), et, o.b, o.a, o.bag);
+}
+function ozet() {
+  var mi = iskelet("ozet"), bg = bugun();
+  var acik = V.d.filter(acikMi).length, yd = V.du.filter(function (x) { return x.tarih >= bg && x.tarih <= gunEkle(30); }).length;
+  var gs = V.s.filter(function (x) { return !x.tamamlandi && x.son_gun < bg; }).length + V.g.filter(function (x) { return !x.tamamlandi && x.son_tarih && x.son_tarih < bg; }).length;
+  var sy = el("div", "sayilar");
+  [[V.m.length, "müvekkil"], [acik, "açık dosya"], [yd, "duruşma (30 gün)"], [gs, "gecikmiş süre/görev"]].forEach(function (x) { var d = el("div", "sayi"); ekle(d, el("b", null, String(x[0])), el("span", null, x[1])); sy.appendChild(d); });
+  mi.appendChild(sy);
+  var iz = el("div", "izgara");
+  var c1 = el("div", "kart"), l1 = el("ul", "liste"); c1.appendChild(el("h2", null, "Yaklaşan 14 gün"));
+  var ol = olaylar(bg, gunEkle(14)).filter(function (o) { return !o.ok; });
+  if (!ol.length) l1.appendChild(el("li", "soluk", "Önümüzdeki 14 günde kayıt yok."));
+  ol.slice(0, 40).forEach(function (o) { l1.appendChild(olaySatiri(o)); }); c1.appendChild(l1);
+  var c2 = el("div", "kart"), l2 = el("ul", "liste"); c2.appendChild(el("h2", null, "Gecikmiş"));
+  var gec = olaylar("0000", gunEkle(-1)).filter(function (o) { return !o.ok && (o.tur === "sure" || o.tur === "gorev"); });
+  if (!gec.length) l2.appendChild(el("li", "soluk", "Gecikmiş süre veya görev yok."));
+  gec.slice(-40).reverse().forEach(function (o) { l2.appendChild(olaySatiri(o)); }); c2.appendChild(l2);
+  ekle(mi, ekle(iz, c1, c2));
+}
+function takvim() {
+  var mi = iskelet("takvim"), c = el("div", "kart"), ol = olaylar(gunEkle(-7), gunEkle(120)), son = "";
+  c.appendChild(el("h2", null, "Takvim (son 7 gün – gelecek 4 ay)"));
+  var l = el("ul", "liste");
+  if (!ol.length) l.appendChild(el("li", "soluk", "Kayıt yok."));
+  ol.forEach(function (o) { l.appendChild(olaySatiri(o)); });
+  c.appendChild(l); mi.appendChild(c);
+  var tk = (V.e || []).filter(function (x) { return x.tekrar; });
+  if (tk.length) { var c2 = el("div", "kart"), l2 = el("ul", "liste"); c2.appendChild(el("h2", null, "Tekrarlanan etkinlikler")); tk.forEach(function (x) { l2.appendChild(satir(trT(x.tarih), x.bas_saat, [["Tekrarlı", "e-etkinlik"]], x.baslik, x.yer)); }); ekle(mi, ekle(c2, l2)); }
+}
+function aramaKutusu(mi, yer, fn) {
+  var a = el("input", "ara"); a.type = "search"; a.placeholder = yer; a.value = sessionStorage.getItem("ara_" + location.hash) || "";
+  a.oninput = function () { sessionStorage.setItem("ara_" + location.hash, a.value); fn(kucuk(a.value)); };
+  mi.appendChild(a); return a;
+}
+function dosyalar() {
+  var mi = iskelet("dosyalar"), c = el("div", "kart"), fl = el("div", "filtre"), l = el("ul", "liste");
+  [["acik", "Açık"], ["hepsi", "Tümü"]].forEach(function (x) { var b = el("button", x[0] === filtre ? "sec" : null, x[1]); b.onclick = function () { filtre = x[0]; dosyalar(); }; fl.appendChild(b); });
+  var a = aramaKutusu(mi, "Esas no, mahkeme, müvekkil, karşı taraf ara…", doldur);
+  ekle(mi, ekle(c, fl, l));
+  function doldur(q) {
+    l.innerHTML = "";
+    var ls = V.d.filter(function (d) { return (filtre === "hepsi" || acikMi(d)) && (!q || kucuk([d.esas_no, d.mahkeme, d.karsi_taraf, d.konu, d.dava_turu, d.buro_no, muvAdi(d.id)].join(" ")).indexOf(q) >= 0); });
+    if (!ls.length) l.appendChild(el("li", "soluk", "Dosya bulunamadı."));
+    ls.slice(0, 300).forEach(function (d) {
+      var sd = (IDX.du[d.id] || []).filter(function (x) { return x.tarih >= bugun(); }).sort(function (a, b) { return a.tarih.localeCompare(b.tarih); })[0];
+      l.appendChild(satir(sd ? kisaT(sd.tarih) : "", sd ? "duruşma" : "", [[d.durum || "", ""], d.dava_turu ? [d.dava_turu, ""] : null].filter(Boolean), muvAdi(d.id) + " — " + dosyaAdi(d), d.karsi_taraf ? "Karşı taraf: " + d.karsi_taraf : d.konu, "#d/" + d.id));
+    });
+  }
+  doldur(kucuk(a.value));
+}
+function muvekkiller() {
+  var mi = iskelet("muvekkiller"), c = el("div", "kart"), l = el("ul", "liste");
+  var a = aramaKutusu(mi, "Ad, telefon, e-posta ara…", doldur);
+  ekle(mi, ekle(c, l));
+  function doldur(q) {
+    l.innerHTML = "";
+    var ls = V.m.filter(function (m) { return !q || kucuk([m.ad_soyad, m.telefon, m.eposta, m.tc_no].join(" ")).indexOf(q) >= 0; });
+    if (!ls.length) l.appendChild(el("li", "soluk", "Müvekkil bulunamadı."));
+    ls.slice(0, 400).forEach(function (m) { var n = (IDX.mDosya[m.id] || []).length; l.appendChild(satir(n + " dosya", "", [], m.ad_soyad, [m.telefon, m.eposta].filter(Boolean).join(" · "), "#m/" + m.id)); });
+  }
+  doldur(kucuk(a.value));
+}
+function gorevler() {
+  var mi = iskelet("gorevler"), c = el("div", "kart"), l = el("ul", "liste");
+  c.appendChild(el("h2", null, "Açık görevler ve süreler"));
+  var ls = [];
+  V.g.forEach(function (x) { if (!x.tamamlandi) ls.push({ t: x.son_tarih || "", tur: "gorev", et: "Görev", b: x.baslik, a: (x.dosya_id ? muvAdi(x.dosya_id) + " · " : "") + (x.aciklama || ""), bag: x.dosya_id ? "#d/" + x.dosya_id : null }); });
+  V.s.forEach(function (x) { if (!x.tamamlandi) ls.push({ t: x.son_gun, tur: "sure", et: "Süre", b: x.aciklama || "Süre", a: muvAdi(x.dosya_id), bag: "#d/" + x.dosya_id }); });
+  ls.sort(function (a, b) { return (a.t || "9999").localeCompare(b.t || "9999"); });
+  if (!ls.length) l.appendChild(el("li", "soluk", "Açık görev veya süre yok."));
+  ls.forEach(function (o) { var li = olaySatiri(o); if (!o.t) li.querySelector(".tarih").textContent = "Tarihsiz"; l.appendChild(li); });
+  ekle(mi, ekle(c, l));
+}
+function alanlar(liste) {
+  var d = el("div", "alanlar");
+  liste.forEach(function (x) { if (x[1] != null && x[1] !== "") { var a = el("div"); ekle(a, el("span", null, x[0]), el("div", "metin", String(x[1]))); d.appendChild(a); } });
+  return d;
+}
+function muvekkil(id) {
+  var m = IDX.m[id], mi = iskelet("muvekkiller");
+  if (!m) { mi.appendChild(el("div", "kart", "Müvekkil bulunamadı.")); return; }
+  var g = el("a", "geri", "‹ Müvekkiller"); g.href = "#muvekkiller"; mi.appendChild(g);
+  var c = el("div", "kart"); ekle(c, el("h1", null, m.ad_soyad), alanlar([["Telefon", m.telefon], ["E-posta", m.eposta], ["T.C. kimlik no", m.tc_no], ["Adres", m.adres], ["Notlar", m.notlar]]));
+  if (m.telefon) { var tel = el("a", "btn ik", "Ara"); tel.href = "tel:" + String(m.telefon).replace(/[^\d+]/g, ""); tel.style.marginTop = "12px"; c.appendChild(tel); }
+  mi.appendChild(c);
+  var c2 = el("div", "kart"), l = el("ul", "liste"); c2.appendChild(el("h2", null, "Dosyaları"));
+  var ds = IDX.mDosya[id] || []; if (!ds.length) l.appendChild(el("li", "soluk", "Dosya yok."));
+  ds.forEach(function (d) { l.appendChild(satir("", "", [[d.durum || "", ""]], dosyaAdi(d), [d.dava_turu, d.karsi_taraf].filter(Boolean).join(" · "), "#d/" + d.id)); });
+  ekle(mi, ekle(c2, l));
+  var mn = IDX.mn[id] || [];
+  if (mn.length) { var c3 = el("div", "kart"), l3 = el("ul", "liste"); c3.appendChild(el("h2", null, "Müvekkil notları")); mn.forEach(function (n) { l3.appendChild(satir(trT(n.tarih), "", [], "", n.metin)); }); ekle(mi, ekle(c3, l3)); }
+}
+function dosya(id) {
+  var d = IDX.d[id], mi = iskelet("dosyalar");
+  if (!d) { mi.appendChild(el("div", "kart", "Dosya bulunamadı.")); return; }
+  var g = el("a", "geri", "‹ Dosyalar"); g.href = "#dosyalar"; mi.appendChild(g);
+  var c = el("div", "kart"), m = IDX.m[d.muvekkil_id];
+  c.appendChild(el("h1", null, dosyaAdi(d)));
+  if (m) { var ma = el("a", null, m.ad_soyad); ma.href = "#m/" + m.id; c.appendChild(ma); }
+  var x = (IDX.x[id] || [])[0];
+  ekle(c, alanlar([["Durum", d.durum], ["Dava türü", d.dava_turu], ["Mahkeme", d.mahkeme], ["Esas no", d.esas_no], ["Karar no", d.karar_no], ["Büro no", d.buro_no],
+    ["Karşı taraf", d.karsi_taraf], ["Müvekkil sıfatı", d.muvekkil_sifati], ["Dava tarihi", trT(d.dava_tarihi)], ["Karar tarihi", trT(d.karar_tarihi)], ["Sonuç", d.sonuc],
+    ["Takip türü", d.takip_turu], ["Alacak", d.alacak_tutari ? tl(d.alacak_tutari) : ""], ["İcra aşaması", d.icra_asama], ["Tahsil edilen", d.tahsil_edilen ? tl(d.tahsil_edilen) : ""],
+    ["Masraf (gider)", x && x.gider ? tl(x.gider) : ""], ["Tahsilat", x && x.tahsilat ? tl(x.tahsilat) : ""], ["Konu", d.konu]]));
+  mi.appendChild(c);
+  function bolum(baslik, satirlar, bos) { var k = el("div", "kart"), l = el("ul", "liste"); k.appendChild(el("h2", null, baslik)); if (!satirlar.length) l.appendChild(el("li", "soluk", bos)); satirlar.forEach(function (s) { l.appendChild(s); }); return ekle(k, l); }
+  var iz = el("div", "izgara");
+  iz.appendChild(bolum("Duruşmalar", (IDX.du[id] || []).slice().sort(function (a, b) { return b.tarih.localeCompare(a.tarih); }).map(function (x) {
+    return satir(trT(x.tarih), x.saat, x.tarih >= bugun() ? [["Yaklaşan", "e-durusma"]] : [], x.sonuc || (x.tarih >= bugun() ? "Duruşma" : "Sonuç girilmemiş"), x.aciklama); }), "Duruşma yok."));
+  iz.appendChild(bolum("Süreler ve görevler", (IDX.s[id] || []).map(function (x) {
+    return satir(trT(x.son_gun), "", [["Süre", "e-sure"], x.tamamlandi ? ["Tamam", "e-tamam"] : (x.son_gun < bugun() ? ["Gecikti", "e-gecikti"] : null)].filter(Boolean), x.aciklama || "Süre"); })
+    .concat((IDX.g[id] || []).map(function (x) { return satir(trT(x.son_tarih), "", [["Görev", "e-gorev"], x.tamamlandi ? ["Tamam", "e-tamam"] : null].filter(Boolean), x.baslik, x.aciklama); })), "Kayıt yok."));
+  mi.appendChild(iz);
+  mi.appendChild(bolum("Notlar", (IDX.n[id] || []).map(function (n) { return satir(trT(n.tarih), "", [], "", n.metin); }), "Not yok."));
+  mi.appendChild(bolum("Belgeler", (IDX.b[id] || []).map(function (b) { return satir(trT(b.yukleme), "", [[b.kategori || b.belge_turu || "Belge", ""]], b.orijinal_ad, b.ozet); }), "Belge yok."));
+  mi.appendChild(el("p", "soluk", "Belge dosyalarının kendisi güvenlik için web görünümüne konmaz; yalnız adları ve özetleri gösterilir."));
+}
+function ciz() {
+  if (!V) return girisEkrani();
+  var h = location.hash.slice(1), p = h.split("/");
+  window.scrollTo(0, 0);
+  if (p[0] === "m" && p[1]) return muvekkil(+p[1]);
+  if (p[0] === "d" && p[1]) return dosya(+p[1]);
+  ({ takvim: takvim, dosyalar: dosyalar, muvekkiller: muvekkiller, gorevler: gorevler }[p[0]] || ozet)();
+}
+function kilitle() { V = null; IDX = null; DOSYA = null; history.replaceState(null, "", location.pathname); location.reload(); }
+/* 15 dakika hareketsizlikte kilitlenir */
+var sonHareket = Date.now();
+["click", "keydown", "touchstart", "scroll"].forEach(function (o) { document.addEventListener(o, function () { sonHareket = Date.now(); }, { passive: true }); });
+setInterval(function () { if (V && Date.now() - sonHareket > 15 * 60000) kilitle(); }, 30000);
+window.addEventListener("hashchange", ciz);
+if (!window.crypto || !crypto.subtle) document.getElementById("k").textContent = "Bu sayfa güvenli bağlantı (https) ve güncel bir tarayıcı gerektirir.";
+else girisEkrani();
+</script>
+</body>
+</html>
