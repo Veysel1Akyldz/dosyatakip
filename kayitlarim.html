@@ -143,7 +143,7 @@ async function ac(dosya, girdi) {
   if (dosya.dek_kurtarma) denemeler.push([dosya.dek_kurtarma, girdi.trim().toUpperCase()]);
   for (var i = 0; i < denemeler.length; i++) {
     if (!denemeler[i][0]) continue;
-    try { return await icerikCoz(dosya.veri, await dekCoz(denemeler[i][0], denemeler[i][1])); } catch (e) { son = e; }
+    try { var dek = await dekCoz(denemeler[i][0], denemeler[i][1]); var v = await icerikCoz(dosya.veri, dek); ac.sonDek = dek; return v; } catch (e) { son = e; }
   }
   throw son || new Error("parola");
 }
@@ -225,6 +225,23 @@ async function driveDosyasi() {
   var j2 = await driveIndir(id); localStorage.setItem("kyt_dosya", id); return j2;
 }
 
+/* ---- Bu cihazda hatırla: Veri Anahtarı, bu tarayıcının dışarı ÇIKARILAMAZ bir anahtarıyla şifrelenip yalnız bu cihazda
+   (IndexedDB) saklanır. Sonraki girişlerde yalnız Google girişi yeterli olur; Google ve biz yine hiçbir şey göremeyiz. ---- */
+function idb() { return new Promise(function (ok, red) { var r = indexedDB.open("dosyatakip", 1); r.onupgradeneeded = function () { r.result.createObjectStore("kasa"); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { red(r.error); }; }); }
+function idbIs(kip, fn) { return idb().then(function (db) { return new Promise(function (ok, red) { var t = db.transaction("kasa", kip), s = t.objectStore("kasa"), r = fn(s); t.oncomplete = function () { db.close(); ok(r && r.result); }; t.onerror = function () { db.close(); red(t.error); }; }); }); }
+async function cihazKaydet(dek) {
+  var a = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  var iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, a, dek);
+  await idbIs("readwrite", function (s) { return s.put({ a: a, iv: iv, ct: ct }, "dek"); });
+  localStorage.setItem("kyt_hatirla", "1");
+}
+async function cihazDek() {
+  var k = await idbIs("readonly", function (s) { return s.get("dek"); });
+  if (!k) throw new Error("yok");
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: k.iv }, k.a, k.ct));
+}
+function cihazUnut() { localStorage.removeItem("kyt_hatirla"); localStorage.removeItem("kyt_dosya"); try { indexedDB.deleteDatabase("dosyatakip"); } catch (e) { /* yok */ } }
+
 /* ---- giriş ---- */
 var G_SIMGE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 function girisEkrani(hata) {
@@ -232,7 +249,7 @@ function girisEkrani(hata) {
   var u = el("div", "ust"), ui = el("div", "ic"), mk = el("a", "marka"); mk.href = "./";
   var im = el("img"); im.src = "simge.png"; im.alt = ""; ekle(mk, im, document.createTextNode("DosyaTakip"));
   ekle(k, ekle(u, ekle(ui, mk)));
-  var google_ = !!GOOGLE.istemci;
+  var google_ = !!GOOGLE.istemci, hatirli = google_ && localStorage.getItem("kyt_hatirla") === "1" && !girisEkrani.parolaIste;
   var g = el("div", "ic giris"), c = el("div", "kart");
   ekle(c, el("h1", null, google_ ? "Giriş yap" : "Kayıtlarım"),
     el("p", "soluk", "Bilgisayarınızdan uzaktayken müvekkil, dosya, duruşma ve görevlerinizi görüntüleyin (salt okunur)."));
@@ -246,8 +263,11 @@ function girisEkrani(hata) {
   s.ondrop = function (e) { e.preventDefault(); s.classList.remove("uzerinde"); if (e.dataTransfer.files[0]) oku(e.dataTransfer.files[0]); };
   inp.onchange = function () { if (inp.files[0]) oku(inp.files[0]); };
   var f = el("form");
-  ekle(f, el("label", null, google_ ? "Program parolanız" : "2. Program parolanız (veya kurtarma kodunuz)"));
-  var p = el("input"); p.type = "password"; p.autocomplete = "current-password"; f.appendChild(p);
+  var etk = el("label", null, google_ ? "DosyaTakip şifreniz (programa girerken yazdığınız)" : "2. Program parolanız (veya kurtarma kodunuz)");
+  var p = el("input"); p.type = "password"; p.autocomplete = "current-password";
+  var hb = el("label"), hk = el("input"); hk.type = "checkbox"; hk.checked = true; hb.style.cssText = "display:flex;gap:8px;align-items:center;font-weight:400;margin-top:10px";
+  ekle(hb, hk, document.createTextNode("Bu cihazda beni hatırla (bir daha şifre sorulmasın)"));
+  if (!hatirli) { ekle(f, etk, p); if (google_) f.appendChild(hb); }
   var h = el("div", "hata", hata || ""), b = el("button", google_ ? "btn g-btn" : "btn", google_ ? "" : "Aç");
   function gDugme() { b.textContent = ""; ekle(b, new DOMParser().parseFromString(G_SIMGE, "image/svg+xml").documentElement, el("span", null, "Google hesabınızla giriş yapın")); }
   if (google_) gDugme();
@@ -256,11 +276,12 @@ function girisEkrani(hata) {
   if (google_) {
     c.appendChild(f);
     var ilk = !localStorage.getItem("kyt_dosya");
-    c.appendChild(el("p", "adim", ilk ? "Yedeğinizin bulunduğu Google hesabını seçin. İlk girişte Google bir kez izin ister ve kayıt dosyanızı bir kez seçersiniz; sonraki girişlerde doğrudan açılır."
-                                      : "Kayıt dosyanız bu cihazda hatırlanıyor; giriş yapınca doğrudan açılır."));
+    c.appendChild(el("p", "adim", hatirli ? "Bu cihaz sizi hatırlıyor: Google hesabınızla giriş yapmanız yeterli."
+      : ilk ? "Şifrenizi yalnız bu cihazdaki ilk girişte yazarsınız. Google bir kez izin ister ve kayıt dosyanızı bir kez seçersiniz; sonraki girişlerde yalnız Google ile girersiniz."
+            : "Kayıt dosyanız bu cihazda hatırlanıyor; giriş yapınca doğrudan açılır."));
     var dt = el("details", "elle"); ekle(dt, el("summary", null, "OneDrive kullanıyorum / dosyayı elle seçeceğim"), s); c.appendChild(dt);
-    if (!ilk) { var un = el("a", null, "Farklı bir hesap/dosya kullan"); un.href = "#"; un.className = "soluk"; un.style.display = "inline-block"; un.style.marginTop = "10px";
-      un.onclick = function (e) { e.preventDefault(); localStorage.removeItem("kyt_dosya"); GD.token = null; girisEkrani(); }; c.appendChild(un); }
+    if (!ilk || hatirli) { var un = el("a", null, "Bu cihazı unut / farklı hesap kullan"); un.href = "#"; un.className = "soluk"; un.style.display = "inline-block"; un.style.marginTop = "10px";
+      un.onclick = function (e) { e.preventDefault(); cihazUnut(); GD.token = null; DOSYA = null; girisEkrani(); }; c.appendChild(un); }
   } else {
     ekle(c, el("label", null, "1. Kayıt dosyanızı seçin"), s, f);
   }
@@ -284,16 +305,25 @@ function girisEkrani(hata) {
     r.readAsText(dosya);
   }
   function geriAl(mesaj) { b.disabled = false; if (DOSYA || !google_) b.textContent = "Aç"; else gDugme(); h.textContent = mesaj; }
+  function goster(v) { V = v; p.value = ""; indeksle(); if (!location.hash) location.hash = "#ozet"; else ciz(); }
   function coz(j) {
     b.disabled = true; b.textContent = "Açılıyor… (birkaç saniye)"; h.textContent = "";
+    if (hatirli) {
+      return cihazDek().then(function (dek) { return icerikCoz(j.veri, dek); }).then(goster).catch(function () {
+        var fid = localStorage.getItem("kyt_dosya"); cihazUnut(); if (fid) localStorage.setItem("kyt_dosya", fid); girisEkrani.parolaIste = true;
+        girisEkrani("Güvenlik için şifrenizi bir kez daha yazın (programda hesabınız yenilenmiş olabilir).");
+      });
+    }
     setTimeout(function () {
-      ac(j, p.value).then(function (v) { V = v; p.value = ""; indeksle(); if (!location.hash) location.hash = "#ozet"; else ciz(); })
-        .catch(function () { geriAl("Parola veya kurtarma kodu yanlış."); });
+      ac(j, p.value).then(function (v) {
+        if (google_ && hk.checked && ac.sonDek) cihazKaydet(ac.sonDek).catch(function () { /* hatırlanamadı: sorun değil */ });
+        girisEkrani.parolaIste = false; goster(v);
+      }).catch(function () { geriAl("Şifre veya kurtarma kodu yanlış."); });
     }, 30);
   }
   f.onsubmit = function (e) {
     e.preventDefault();
-    if (!p.value) { h.textContent = "Parolanızı yazın."; p.focus(); return; }
+    if (!hatirli && !p.value) { h.textContent = "Şifrenizi yazın."; p.focus(); return; }
     if (typeof DecompressionStream === "undefined") { h.textContent = "Tarayıcınız eski; lütfen güncelleyin (Chrome, Edge, Safari 16.4+, Firefox 113+)."; return; }
     if (DOSYA) return coz(DOSYA.j);
     if (!google_) { h.textContent = "Önce kayıt dosyanızı seçin."; return; }
