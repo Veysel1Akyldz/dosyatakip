@@ -174,7 +174,7 @@ function muvAdi(did) { var d = IDX.d[did], m = d && IDX.m[d.muvekkil_id]; return
 
 /* ---- Google Drive ile giriş (sunucusuz: dosya doğrudan Google'dan bu tarayıcıya iner) ----
    drive.file izni: sayfa yalnız kullanıcının BİR KEZ seçtiği kayıt dosyasını görebilir, Drive'ın geri kalanını göremez. */
-var GOOGLE = { istemci: "", anahtar: "", proje: "" };  // OAuth istemci kimliği, API anahtarı (dosya seçici), proje numarası
+var GOOGLE = { istemci: "744681940967-l32u9vop1umm6i0lk095c66impnjv0ba.apps.googleusercontent.com", anahtar: "AIzaSyBocMwRy49HBclKKL8F5jmE1aeQwmTHw0Y", proje: "744681940967" };  // OAuth istemci kimliği, API anahtarı (dosya seçici), proje numarası
 var GD = { hazir: false, hata: false, token: null, bitis: 0 };
 function gYukle(src) { return new Promise(function (ok, red) { var s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = red; document.head.appendChild(s); }); }
 function googleHazirla() {
