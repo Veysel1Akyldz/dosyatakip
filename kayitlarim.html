@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Bu sayfa yalnız Google'a bağlanır (giriş + kayıt dosyasını Drive'dan indirmek). Hiçbir şey GÖNDERMEZ;
      dosya ve parola yalnız bu tarayıcıda çözülür. Bizim bir sunucumuz yoktur. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com https://apis.google.com https://www.gstatic.com https://ssl.gstatic.com; style-src 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.gstatic.com https://*.googleusercontent.com https://*.google.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://content.googleapis.com; connect-src https://www.googleapis.com https://content.googleapis.com https://accounts.google.com; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="origin"><!-- Google dosya seçicisinin anahtarı yalnız bizim siteden gelince geçerli: yalnız site adresi bildirilir -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; img-src 'self' data:; frame-src https://accounts.google.com; connect-src https://www.googleapis.com https://accounts.google.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Kayıtlarım — DosyaTakip</title>
 <link rel="icon" href="simge.png">
@@ -164,24 +164,24 @@ function acikMi(d) { return KAPALI.indexOf(d.durum) < 0; }
 function dosyaAdi(d) { return [d.esas_no, d.mahkeme].filter(Boolean).join(" · ") || d.buro_no || d.konu || ("Dosya #" + d.id); }
 
 function indeksle() {
-  IDX = { m: {}, d: {}, mDosya: {}, du: {}, s: {}, g: {}, n: {}, mn: {}, b: {}, x: {} };
+  IDX = { m: {}, d: {}, mDosya: {}, du: {}, s: {}, g: {}, n: {}, mn: {}, b: {}, x: {}, mr: {} };
   V.m.forEach(function (m) { IDX.m[m.id] = m; });
   V.d.forEach(function (d) { IDX.d[d.id] = d; (IDX.mDosya[d.muvekkil_id] = IDX.mDosya[d.muvekkil_id] || []).push(d); });
-  ["du", "s", "g", "n", "b", "x"].forEach(function (t) { (V[t] || []).forEach(function (r) { var k = r.dosya_id == null ? "_" : r.dosya_id; (IDX[t][k] = IDX[t][k] || []).push(r); }); });
+  ["du", "s", "g", "n", "b", "x", "mr"].forEach(function (t) { (V[t] || []).forEach(function (r) { var k = r.dosya_id == null ? "_" : r.dosya_id; (IDX[t][k] = IDX[t][k] || []).push(r); }); });
   (V.mn || []).forEach(function (r) { (IDX.mn[r.muvekkil_id] = IDX.mn[r.muvekkil_id] || []).push(r); });
 }
 function muvAdi(did) { var d = IDX.d[did], m = d && IDX.m[d.muvekkil_id]; return m ? m.ad_soyad : ""; }
 
-/* ---- Google Drive ile giriş (sunucusuz: dosya doğrudan Google'dan bu tarayıcıya iner) ----
-   drive.file izni: sayfa yalnız kullanıcının BİR KEZ seçtiği kayıt dosyasını görebilir, Drive'ın geri kalanını göremez. */
-var GOOGLE = { istemci: "744681940967-l32u9vop1umm6i0lk095c66impnjv0ba.apps.googleusercontent.com", anahtar: "AIzaSyBocMwRy49HBclKKL8F5jmE1aeQwmTHw0Y", proje: "744681940967" };  // OAuth istemci kimliği, API anahtarı (dosya seçici), proje numarası
+/* ---- Google ile giriş (sunucusuz) ----
+   Kayıt dosyasını avukatın programı, kendi Google Drive'ına KENDİSİ yükler ("Web erişimini aç"). Site aynı Google
+   projesinin istemcisidir; drive.file izniyle yalnız programın oluşturduğu bu dosyayı görebilir, Drive'ın geri kalanını
+   göremez. Dosya seçtirilmez: girişten sonra kendiliğinden bulunur. */
+var GOOGLE = { istemci: "744681940967-l32u9vop1umm6i0lk095c66impnjv0ba.apps.googleusercontent.com" };
 var GD = { hazir: false, hata: false, token: null, bitis: 0 };
 function gYukle(src) { return new Promise(function (ok, red) { var s = document.createElement("script"); s.src = src; s.async = true; s.onload = ok; s.onerror = red; document.head.appendChild(s); }); }
 function googleHazirla() {
   if (!GOOGLE.istemci || GD.hazir) return;
-  Promise.all([gYukle("https://accounts.google.com/gsi/client"), gYukle("https://apis.google.com/js/api.js")])
-    .then(function () { gapi.load("picker", function () { GD.hazir = true; }); })
-    .catch(function () { GD.hata = true; });
+  gYukle("https://accounts.google.com/gsi/client").then(function () { GD.hazir = true; }).catch(function () { GD.hata = true; });
 }
 function googleToken() {  // tıklama anında çağrılmalı (açılır pencere engellenmesin)
   return new Promise(function (ok, red) {
@@ -199,30 +199,13 @@ function driveIndir(id) {
     .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
     .then(function (j) { if (!j || j.tur !== "dosyatakip-kayitlarim") throw new Error("tur"); return j; });
 }
-function driveAra() {  // drive.file: yalnız bu sayfaya daha önce izin verilmiş dosyalar listelenir
-  var q = "name contains 'dosyatakip_kayitlarim_' and trashed = false";
-  return gIstek("https://www.googleapis.com/drive/v3/files?pageSize=5&orderBy=modifiedTime%20desc&fields=files(id)&q=" + encodeURIComponent(q))
-    .then(function (r) { return r.ok ? r.json() : { files: [] }; }).then(function (j) { return (j.files || []).map(function (f) { return f.id; }); })
-    .catch(function () { return []; });
-}
-function driveSec() {
-  return new Promise(function (ok, red) {
-    var v = new google.picker.DocsView(google.picker.ViewId.DOCS).setQuery("dosyatakip_kayitlarim").setMode(google.picker.DocsViewMode.LIST);
-    new google.picker.PickerBuilder().addView(v).setOAuthToken(GD.token).setDeveloperKey(GOOGLE.anahtar).setAppId(GOOGLE.proje)
-      .setLocale("tr").setTitle("Kayıt dosyanızı seçin (yalnız ilk girişte)")
-      .setCallback(function (d) {
-        if (d.action === google.picker.Action.PICKED) ok(d.docs[0].id);
-        else if (d.action === google.picker.Action.CANCEL) red(new Error("iptal"));
-      }).build().setVisible(true);
-  });
-}
-async function driveDosyasi() {
-  var id = sessionStorage.getItem("kyt_dosya");
-  if (id) { try { return await driveIndir(id); } catch (e) { sessionStorage.removeItem("kyt_dosya"); } }
-  var ids = await driveAra();
-  for (var i = 0; i < ids.length; i++) { try { var j = await driveIndir(ids[i]); sessionStorage.setItem("kyt_dosya", ids[i]); return j; } catch (e) { /* sıradaki */ } }
-  id = await driveSec();
-  var j2 = await driveIndir(id); sessionStorage.setItem("kyt_dosya", id); return j2;
+async function driveDosyasi() {  // programın yüklediği dosyayı etiketiyle bul (en yenisi)
+  var q = "appProperties has { key='dosyatakip' and value='kayitlarim' } and trashed = false";
+  var r = await gIstek("https://www.googleapis.com/drive/v3/files?pageSize=5&orderBy=modifiedTime%20desc&fields=files(id)&q=" + encodeURIComponent(q));
+  if (!r.ok) throw new Error("http " + r.status);
+  var ids = ((await r.json()).files || []).map(function (f) { return f.id; });
+  for (var i = 0; i < ids.length; i++) { try { return await driveIndir(ids[i]); } catch (e) { /* sıradaki */ } }
+  throw new Error("yok");
 }
 
 /* Eski sürümden kalmış olabilecek "bu cihazda hatırla" izlerini sil: hiçbir bilgisayar hatırlanmaz. */
@@ -273,10 +256,10 @@ function girisEkrani(hata) {
           .catch(function (err) {
             gb.disabled = false; gDugme();
             h.textContent = err && err.message === "iptal" ? "Giriş iptal edildi."
-              : "Kayıt dosyanız Google Drive'da bulunamadı. Programda bulut yedeğinin Google Drive klasörüne açık olduğundan emin olun.";
+              : err && err.message === "yok" ? "Bu Google hesabında kayıtlarınız bulunamadı. Programda Yedekleme sayfasından “Web erişimini aç” deyin (aynı Google hesabını seçin); kayıtlar birkaç saniyede gelir."
+              : "Kayıtlarınız alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
           });
       };
-      var dt = el("details", "elle"); ekle(dt, el("summary", null, "OneDrive kullanıyorum / dosyayı elle seçeceğim"), s); c.appendChild(dt);
     } else {
       ekle(c, el("label", null, "1. Adım: Kayıt dosyanızı seçin"), s, h);
     }
@@ -469,6 +452,8 @@ function dosya(id) {
     .concat((IDX.g[id] || []).map(function (x) { return satir(trT(x.son_tarih), "", [["Görev", "e-gorev"], x.tamamlandi ? ["Tamam", "e-tamam"] : null].filter(Boolean), x.baslik, x.aciklama); })), "Kayıt yok."));
   mi.appendChild(iz);
   mi.appendChild(bolum("Notlar", (IDX.n[id] || []).map(function (n) { return satir(trT(n.tarih), "", [], "", n.metin); }), "Not yok."));
+  mi.appendChild(bolum("Masraf ve tahsilat", (IDX.mr[id] || []).map(function (m) {
+    return satir(trT(m.tarih), "", [[m.tur === "tahsilat" ? "Tahsilat" : "Gider", m.tur === "tahsilat" ? "e-tamam" : "e-sure"]], tl(m.tutar) + (m.kategori ? " · " + m.kategori : ""), m.aciklama); }), "Kayıt yok."));
   mi.appendChild(bolum("Belgeler", (IDX.b[id] || []).map(function (b) { return satir(trT(b.yukleme), "", [[b.kategori || b.belge_turu || "Belge", ""]], b.orijinal_ad, b.ozet); }), "Belge yok."));
   mi.appendChild(el("p", "soluk", "Belge dosyalarının kendisi güvenlik için web görünümüne konmaz; yalnız adları ve özetleri gösterilir."));
 }
