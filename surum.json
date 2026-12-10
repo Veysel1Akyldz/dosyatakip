@@ -1,4 +1,7 @@
 {
-  "surum": "2.6.0",
-  "indir": "https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe"
+  "surum": "3.4.1",
+  "indir": "https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe",
+  "sha256": "ed36d4decdc89c6faac75cab668aecb3d4982efd9a75cf8088ae9bc55e903fd3",
+  "imza": "oIOx9BfTOcdzukFeE6otbfg1yaO2XgDOUzHL5xIYGpIx9_6GOFklpFHbbAI1wNjXRL-l9lolg07K0uyiu6aYBA",
+  "notlar": "Otomatik güncelleme (indir, doğrula, kapanınca kur); flaştan geri alma; Bilgisayarlarım ve Anahtarlarım; site tasarımcısı; Google Drive ile giriş iyileştirmeleri."
 }
