@@ -1,7 +1,7 @@
 {
-  "surum": "3.4.1",
+  "surum": "3.4.2",
   "indir": "https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe",
-  "sha256": "ed36d4decdc89c6faac75cab668aecb3d4982efd9a75cf8088ae9bc55e903fd3",
-  "imza": "oIOx9BfTOcdzukFeE6otbfg1yaO2XgDOUzHL5xIYGpIx9_6GOFklpFHbbAI1wNjXRL-l9lolg07K0uyiu6aYBA",
-  "notlar": "Otomatik güncelleme (indir, doğrula, kapanınca kur); flaştan geri alma; Bilgisayarlarım ve Anahtarlarım; site tasarımcısı; Google Drive ile giriş iyileştirmeleri."
+  "sha256": "8ed5f11732105ec704ae097a3df2c1697f6d889857108c430c53d6b44844c5fa",
+  "imza": "Ni9Zmk1tFZkNhIPsPCbzYvPUExcpFKsWzb652YsPeGBUJ-TKwwX38tstBfLf3Ig7YmdmBUtPg5HqHQ9WdT_cDQ",
+  "notlar": "Yedekleme sayfası her yedeğin içeriğini gösterir; USB disk gibi görünen flaşlar da tanınır ve Flaş Anahtar sol menüde; Güncellemeler sayfası artık dosya istemez (otomatik güncelleme); belge karşılaştırma çok daha doğru; site şablonlarının her birinin kendi düzeni var; parola için destek talebi kendiliğinden iletilir."
 }
