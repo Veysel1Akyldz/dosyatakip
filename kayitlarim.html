@@ -145,7 +145,7 @@ var IKON = {  // templates/_ikon.html ile aynı çizgi simgeler (sabit metin; ku
   kilit: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
 };
 var MENU = [["Çalışma", [["ozet", "Genel Bakış", "genel"], ["muvekkiller", "Müvekkiller", "kisi"], ["dosyalar", "Dosyalar", "dosya"],
-  ["takvim", "Takvim", "takvim"], ["gorevler", "Görevler", "gorev"]]],
+  ["takvim", "Takvim", "takvim"], ["gorevler", "Görevler", "gorev"], ["kisiler", "Kişiler", "kisi"]]],
   ["Araçlar", [["icra", "İcra Takibi", "para"], ["masraflar", "Masraf & Tahsilat", "para"]]]];
 
 function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -210,10 +210,13 @@ function dl(liste) {
 }
 
 function indeksle() {
-  IDX = { m: {}, d: {}, mDosya: {}, du: {}, s: {}, g: {}, n: {}, mn: {}, b: {}, x: {}, mr: {}, e: {} };
+  IDX = { m: {}, d: {}, mDosya: {}, du: {}, s: {}, g: {}, n: {}, mn: {}, b: {}, x: {}, mr: {}, e: {}, u: {}, t: {}, tr: {}, k: {}, trK: {} };
   V.m.forEach(function (m) { IDX.m[m.id] = m; });
   V.d.forEach(function (d) { IDX.d[d.id] = d; (IDX.mDosya[d.muvekkil_id] = IDX.mDosya[d.muvekkil_id] || []).push(d); });
-  ["du", "s", "g", "n", "b", "x", "mr", "e"].forEach(function (t) { (V[t] || []).forEach(function (r) { var k = r.dosya_id == null ? "_" : r.dosya_id; (IDX[t][k] = IDX[t][k] || []).push(r); }); });
+  (V.u || []).forEach(function (u) { IDX.u[u.dosya_id] = u; });
+  (V.k || []).forEach(function (k) { IDX.k[k.id] = k; });
+  (V.tr || []).forEach(function (r) { (IDX.trK[r.kisi_id] = IDX.trK[r.kisi_id] || []).push(r); });
+  ["du", "s", "g", "n", "b", "x", "mr", "e", "t", "tr"].forEach(function (t) { (V[t] || []).forEach(function (r) { var k = r.dosya_id == null ? "_" : r.dosya_id; (IDX[t][k] = IDX[t][k] || []).push(r); }); });
   (V.mn || []).forEach(function (r) { (IDX.mn[r.muvekkil_id] = IDX.mn[r.muvekkil_id] || []).push(r); });
 }
 function siradaki(did) { var bg = bugun(); return (IDX.du[did] || []).filter(function (x) { return x.tarih >= bg; }).sort(function (a, b) { return (a.tarih + (a.saat || "")).localeCompare(b.tarih + (b.saat || "")); })[0]; }
@@ -447,7 +450,7 @@ function ozet() {
 }
 
 /* ================= Müvekkiller ================= */
-var ARA = { m: "", d: "", durum: "acik", tur: "", icra: "", asama: "", mdosya: "", mtur: "" };
+var ARA = { m: "", d: "", durum: "acik", tur: "", icra: "", asama: "", mdosya: "", mtur: "", k: "", ktur: "" };
 function aramaGirdisi(anahtar, ipucu, fn, gen) {
   var i = el("input"); i.type = "search"; i.placeholder = ipucu; i.value = ARA[anahtar]; i.setAttribute("aria-label", ipucu); i.style.width = gen || "250px";
   i.oninput = function () { ARA[anahtar] = i.value; fn(); };
@@ -481,13 +484,23 @@ function muvekkil(id) {
   m.appendChild(ustBaslik(x.ad_soyad, "Müvekkil", bag("#muvekkiller", "← Müvekkiller", "btn ikincil")));
   var k = el("div", "kart"); k.appendChild(dl([["TC / Vergi No", x.tc_no], ["Telefon", x.telefon], ["E-posta", x.eposta], ["Adres", x.adres], ["Notlar", x.notlar, true, "ozet"]]));
   m.appendChild(k);
-  var gid = 0, tah = 0; ds.forEach(function (d) { (IDX.x[d.id] || []).forEach(function (r) { gid += +r.gider || 0; tah += +r.tahsilat || 0; }); });
+  var gid = 0, tah = 0; ds.forEach(function (d) { (IDX.x[d.id] || []).forEach(function (r) { gid += +r.gider || 0; tah += masrafAvansi(r); }); });
   if (gid || tah) {
-    var h = kart("💳 Hesap Durumu"), bo = el("div", "bakiye-ozet");
-    ekle(bo, ekle(el("div", "bakiye-kutu"), el("span", null, "Toplam tahsilat"), el("b", "tutar-arti", tl(tah))),
+    var h = kart("💳 Masraf Hesabı"), bo = el("div", "bakiye-ozet");
+    ekle(bo, ekle(el("div", "bakiye-kutu"), el("span", null, "Alınan masraf avansı"), el("b", "tutar-arti", tl(tah))),
       ekle(el("div", "bakiye-kutu"), el("span", null, "Toplam gider"), el("b", "tutar-eksi", tl(gid))),
       ekle(el("div", "bakiye-kutu " + (tah >= gid ? "arti" : "eksi")), el("span", null, tah >= gid ? "Kalan masraf avansı" : "Masraf alacağı"), el("b", null, tl(Math.abs(tah - gid)))));
     m.appendChild(ekle(h, bo));
+  }
+  var ua = 0, uo = 0, gec = 0;
+  ds.forEach(function (d) { var o = ucretOzeti(d.id); if (!o) return; ua += o.anlasilan; uo += o.odenen;
+    o.taksitler.forEach(function (x) { if (x.durum === "gecikti") gec += (+x.t.tutar || 0) - x.odenen; }); });
+  if (ua || uo) {
+    var hu = kart("🤝 Vekâlet Ücreti"), bu = el("div", "bakiye-ozet");
+    ekle(bu, ekle(el("div", "bakiye-kutu"), el("span", null, "Anlaşılan"), el("b", null, tl(ua))),
+      ekle(el("div", "bakiye-kutu arti"), el("span", null, "Ödenen"), el("b", null, tl(uo))),
+      ekle(el("div", "bakiye-kutu " + (ua - uo > 0 ? "eksi" : "arti")), el("span", null, gec > 0 ? "Kalan (" + tl(gec) + " gecikmiş)" : "Kalan"), el("b", null, tl(Math.max(0, ua - uo)))));
+    m.appendChild(ekle(hu, bu));
   }
   var kd = kart("Dosyalar (" + ds.length + ")");
   if (ds.length) kd.appendChild(dosyaTablosu(ds, true)); else kd.appendChild(bos("Bu müvekkilin dosyası yok."));
@@ -560,9 +573,11 @@ function dosya(id, sekme) {
     var sd = siradaki(id), k2 = kart("Özet"), x = (IDX.x[id] || [])[0] || { gider: 0, tahsilat: 0 };
     k2.appendChild(dl([["Sıradaki duruşma", sd ? trT(sd.tarih) + (sd.saat ? " " + sd.saat : "") + " · " + kalanGun(sd.tarih) : "Yok"],
       ["Açık görev", String(gr.filter(function (g) { return !g.tamamlandi; }).length)], ["Bekleyen süre", String(su.filter(function (s) { return !s.tamamlandi; }).length)],
-      ["Belge", String(be.length)], ["Masraf bakiyesi", tl((+x.tahsilat || 0) - (+x.gider || 0))]]));
+      ["Belge", String(be.length)], ["Masraf bakiyesi", tl(masrafAvansi(x) - (+x.gider || 0))],
+      ["Kalan vekâlet ücreti", ucretOzeti(id) ? tl(ucretOzeti(id).kalan) : null, true]]));
     if (no.length) { k2.appendChild(el("h3", null, "Son not")); var y = el("div", "yorum", String(no[0].metin || "").slice(0, 400)); y.appendChild(el("small", null, trT(no[0].tarih))); k2.appendChild(y); }
     m.appendChild(ekle(iz, k1, k2));
+    var kt = taraflarKarti(id); if (kt) m.appendChild(kt);
   } else if (sekme === "icra") {
     var al = +f.alacak_tutari || 0, th = +f.tahsil_edilen || 0, ki = kart("İcra Takibi"), bo = el("div", "bakiye-ozet");
     ekle(bo, ekle(el("div", "bakiye-kutu"), el("span", null, "Alacak"), el("b", null, tl(al))),
@@ -602,6 +617,7 @@ function dosya(id, sekme) {
     kb.appendChild(el("p", "lo-kucuk", "Belge dosyalarının kendisi güvenlik için web görünümüne konmaz; yalnız adları ve özetleri gösterilir. Belgeyi açmak için programı kullanın."));
     m.appendChild(kb);
   } else if (sekme === "masraflar") {
+    var ku = ucretKarti(id); if (ku) m.appendChild(ku);
     m.appendChild(masrafBolumu(mr, "💰 Masraf Hesabı & Tahsilatlar", true));
   } else if (sekme === "notlar") {
     var kn = kart("Notlar");
@@ -609,6 +625,82 @@ function dosya(id, sekme) {
     else kn.appendChild(bos("Not yok."));
     m.appendChild(kn);
   }
+}
+
+/* ================= Vekâlet ücreti, taksitler, taraflar (programdaki tahsilat.py ile aynı hesap) ================= */
+function masrafAvansi(x) { return (+x.tahsilat || 0) - (+x.ucret || 0); }  // ücret ödemeleri masraf avansı DEĞİL
+function ucretOzeti(id) {
+  var u = IDX.u[id], tk = (IDX.t[id] || []).slice().sort(function (a, b) { return (a.vade || "").localeCompare(b.vade || "") || (a.id - b.id); });
+  if (!u && !tk.length) return null;
+  var odenen = +(((IDX.x[id] || [])[0] || {}).ucret) || 0;
+  var anlasilan = (u && +u.toplam) || tk.reduce(function (s, t) { return s + (+t.tutar || 0); }, 0);
+  var kalanOdeme = odenen, bg = bugun();
+  var taksitler = tk.map(function (t) {
+    var tut = +t.tutar || 0, od = Math.round(Math.min(tut, Math.max(0, kalanOdeme)) * 100) / 100; kalanOdeme -= od;
+    var kal = tut - od, v = String(t.vade || "").slice(0, 10);
+    return { t: t, odenen: od, durum: kal <= 0.004 ? "odendi" : v < bg ? "gecikti" : od > 0 ? "kismi" : "bekliyor" };
+  });
+  return { u: u, anlasilan: anlasilan, odenen: odenen, kalan: Math.max(0, anlasilan - odenen), taksitler: taksitler };
+}
+function ucretKarti(id) {
+  var o = ucretOzeti(id); if (!o) return null;
+  var k = kart("🤝 Vekâlet Ücreti & Taksitler"), bo = el("div", "bakiye-ozet");
+  ekle(bo, ekle(el("div", "bakiye-kutu"), el("span", null, "Anlaşılan"), el("b", null, tl(o.anlasilan))),
+    ekle(el("div", "bakiye-kutu arti"), el("span", null, "Ödenen"), el("b", null, tl(o.odenen))),
+    ekle(el("div", "bakiye-kutu " + (o.kalan > 0 ? "eksi" : "arti")), el("span", null, "Kalan"), el("b", null, tl(o.kalan))));
+  k.appendChild(bo);
+  if (o.u) k.appendChild(dl([["KDV", o.u.kdv, true], ["Başarı primi", o.u.basari_primi, true], ["Açıklama", o.u.aciklama, true]]));
+  if (o.taksitler.length) k.appendChild(tablo(["Vade", "Açıklama", ["Tutar", "right"], ["Ödenen", "right"], "Durum"], o.taksitler.map(function (x) {
+    var d = x.durum === "odendi" ? etiket("Ödendi", "yesil") : x.durum === "gecikti" ? etiket(kalanGun(x.t.vade).replace(" önce", "") + " gecikti", "kirmizi")
+      : x.durum === "kismi" ? etiket("Kısmen ödendi", "sari") : etiket(kalanGun(x.t.vade));
+    return { sinif: x.durum === "odendi" ? "tamam" : "", hucreler: [el("b", null, trT(x.t.vade)), x.t.aciklama || "", sag(tl(x.t.tutar)), sag(x.odenen ? tl(x.odenen) : "—"), d] };
+  })));
+  return k;
+}
+var KISI_TUR = { avukat: "Avukat", bilirkisi: "Bilirkişi", hakim: "Hâkim", tanik: "Tanık", kisi: "Kişi", kurum: "Kurum", savci: "Savcı", noter: "Noter" };
+function kisiTur(t) { return KISI_TUR[t] || (t ? t.charAt(0).toLocaleUpperCase("tr") + t.slice(1) : ""); }
+function taraflarKarti(id) {
+  var l = IDX.tr[id] || []; if (!l.length) return null;
+  var k = kart("👥 Taraflar ve İlgili Kişiler");
+  k.appendChild(tablo(["Rol", "Ad", "İletişim"], l.map(function (r) {
+    var p = IDX.k[r.kisi_id] || {};
+    return [r.rol || "", [bag("#kisiler/" + r.kisi_id, p.ad || "?"), r.aciklama ? br() : null, r.aciklama ? soluk(r.aciklama) : null],
+      [p.telefon || "", p.telefon && p.eposta ? br() : null, p.eposta || ""]];
+  })));
+  return k;
+}
+function kisiler(secili) {
+  var m = cerceve("kisiler"), p = secili && IDX.k[secili];
+  if (p) {
+    m.appendChild(ustBaslik(p.ad, kisiTur(p.tur), bag("#kisiler", "← Kişiler", "btn ikincil")));
+    var kb = el("div", "kart"); kb.appendChild(dl([["Tür", kisiTur(p.tur)], ["Unvan", p.unvan, true], ["Telefon", p.telefon], ["E-posta", p.eposta], ["Adres", p.adres, true]]));
+    var ds = IDX.trK[p.id] || [], kd = kart("Yer aldığı dosyalar (" + ds.length + ")");
+    if (ds.length) kd.appendChild(tablo(["Dosya", "Rol", "Müvekkil"], ds.map(function (r) {
+      var d = IDX.d[r.dosya_id] || {};
+      return { git: "#d/" + r.dosya_id, hucreler: [[bag("#d/" + r.dosya_id, d.mahkeme || "Dosya"), br(), soluk(d.esas_no || "")], r.rol || "", muvAdi(r.dosya_id)] };
+    }))); else kd.appendChild(bosKucuk("Dosya bağlantısı yok."));
+    return ekle(m, kb, kd);
+  }
+  var turler = []; (V.k || []).forEach(function (x) { if (x.tur && turler.indexOf(x.tur) < 0) turler.push(x.tur); });
+  var f = el("div", "satir inline"), k = el("div", "kart");
+  ekle(f, aramaGirdisi("k", "Ad, telefon, e-posta", doldur), secim("ktur", [["", "Tüm türler"]].concat(turler.map(function (t) { return [t, kisiTur(t)]; })), doldur, "160px", "Tür"));
+  m.appendChild(ustBaslik("Kişiler", "Karşı taraf vekilleri, bilirkişiler, hâkimler, tanıklar ve diğer ilgililer", f));
+  m.appendChild(k);
+  if ((V.uy || []).length) {
+    var ke = kart("Ekip"); ke.appendChild(tablo(["Ad Soyad", "Rol"], V.uy.map(function (x) { return [el("b", null, x.ad_soyad), kisiTur(x.rol)]; })));
+    m.appendChild(ke);
+  }
+  function doldur() {
+    k.innerHTML = ""; var q = kucuk(ARA.k);
+    var l = (V.k || []).filter(function (x) { return (!ARA.ktur || x.tur === ARA.ktur) && (!q || kucuk([x.ad, x.telefon, x.eposta, x.unvan].join(" ")).indexOf(q) >= 0); });
+    if (!l.length) return k.appendChild(bos((V.k || []).length ? "Kayıt bulunamadı." : "Kişi kaydı yok (ya da programın eski sürümü bu bilgiyi göndermiyor)."));
+    k.appendChild(tablo(["Ad", "Tür", "Telefon", "E-posta", "Dosya"], l.slice(0, 500).map(function (x) {
+      return { git: "#kisiler/" + x.id, hucreler: [ekle(bag("#kisiler/" + x.id, null), el("b", null, x.ad)), kisiTur(x.tur), x.telefon || "", x.eposta || "",
+        etiket((IDX.trK[x.id] || []).length + " dosya")] };
+    })));
+    if (l.length > 500) k.appendChild(el("p", "soluk", "İlk 500 kayıt gösteriliyor; aramayı daraltın."));
+  }
+  doldur();
 }
 
 /* ================= Masraf & Tahsilat ================= */
@@ -644,9 +736,9 @@ function masraflar() {
     var l = (V.mr || []).filter(function (x) { return (!ARA.mdosya || String(x.dosya_id) === ARA.mdosya) && (!ARA.mtur || x.tur === ARA.mtur); });
     alan.appendChild(masrafBolumu(l, "Kayıtlar", false));
     if (!ARA.mdosya) {
-      var eksi = (V.x || []).filter(function (x) { return (+x.gider || 0) > (+x.tahsilat || 0); });
+      var eksi = (V.x || []).filter(function (x) { return (+x.gider || 0) > masrafAvansi(x) + 0.004; });
       if (eksi.length) { var k = kart("Avansı eksiye düşen dosyalar");
-        eksi.forEach(function (x) { var d = IDX.d[x.dosya_id] || {}; ekle(k, ekle(el("p"), etiket(tl((+x.gider || 0) - (+x.tahsilat || 0)) + " alacak", "kirmizi"), " ",
+        eksi.forEach(function (x) { var d = IDX.d[x.dosya_id] || {}; ekle(k, ekle(el("p"), etiket(tl((+x.gider || 0) - masrafAvansi(x)) + " alacak", "kirmizi"), " ",
           bag("#d/" + x.dosya_id + "/masraflar", muvAdi(x.dosya_id) + " · " + [d.mahkeme, d.esas_no].filter(Boolean).join(" ")))); });
         alan.appendChild(k); }
     }
@@ -795,6 +887,7 @@ function ciz() {
   if (p[0] === "d" && p[1]) return dosya(+p[1], p[2]);
   if (p[0] === "takvim") return takvim(p[1], p[2]);
   if (p[0] === "gorevler") return gorevler(p[1]);
+  if (p[0] === "kisiler") return kisiler(p[1] ? +p[1] : null);
   if (p[0] === "ara" && p[1]) return ara(p.slice(1).join("/"));
   ({ dosyalar: dosyalar, muvekkiller: muvekkiller, icra: icra, masraflar: masraflar }[p[0]] || ozet)();
 }
