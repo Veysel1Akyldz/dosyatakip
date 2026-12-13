@@ -1,7 +1,7 @@
 {
-  "surum": "3.4.2",
+  "surum": "3.4.4",
   "indir": "https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe",
-  "sha256": "8ed5f11732105ec704ae097a3df2c1697f6d889857108c430c53d6b44844c5fa",
-  "imza": "Ni9Zmk1tFZkNhIPsPCbzYvPUExcpFKsWzb652YsPeGBUJ-TKwwX38tstBfLf3Ig7YmdmBUtPg5HqHQ9WdT_cDQ",
-  "notlar": "Yedekleme sayfası her yedeğin içeriğini gösterir; USB disk gibi görünen flaşlar da tanınır ve Flaş Anahtar sol menüde; Güncellemeler sayfası artık dosya istemez (otomatik güncelleme); belge karşılaştırma çok daha doğru; site şablonlarının her birinin kendi düzeni var; parola için destek talebi kendiliğinden iletilir."
+  "sha256": "9945d0aa556f08972df1e33fd9305b6d44d1751c3dcd53d42eb1b77f3ce88e37",
+  "imza": "WBCQRqnHo2uOi3iEyG1l1_mjHNu6fUXHDrN20sXYMRMWgROA27mbyu2URV3-SSgvUqbYTt4M3OAF_412YNBlBQ",
+  "notlar": "Yeni görünüm: krem & lacivert ve koyu tema, programla aynı yazılar; daha sade ekranlar (yaklaşan duruşmalar, dosya bazında tahsilat, müvekkil kartında özet ve Ara/WhatsApp); duruşma veya süre tatile denk gelirse uyarı; UYAP ara kararındaki kesin süre önerilir; Destek sayfasında uzaktan yardım; Google ile şifresiz mesajlaşma; flaş güvenliği güçlendi; ücretsiz sürüm 10 müvekkil."
 }
