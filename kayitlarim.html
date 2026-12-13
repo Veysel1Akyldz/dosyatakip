@@ -6,11 +6,16 @@
 <!-- Bu sayfa yalnız Google'a bağlanır (giriş + kayıt dosyasını Drive'dan indirmek). Hiçbir şey GÖNDERMEZ;
      dosya ve parola yalnız bu tarayıcıda çözülür. Bizim bir sunucumuz yoktur.
      Görünüm programın kendi stilleriyle aynıdır: uygulama/*.css = static/*.css (testler eşitliği denetler). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data:; frame-src https://accounts.google.com; connect-src https://www.googleapis.com https://accounts.google.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data:; font-src 'self'; frame-src https://accounts.google.com; connect-src https://www.googleapis.com https://accounts.google.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Kayıtlarım — DosyaTakip</title>
 <link rel="icon" href="simge.png">
+<script data-tema-bas>/* Görünüm: acik (krem) | koyu | sistem — programla aynı. Hesap açılınca PROGRAMDAKİ seçim uygulanır;
+   bu sayfa tarayıcıya kalıcı hiçbir şey yazmaz (yalnız bu sekme için sessionStorage). */
+function temaUygula(t){var g=t==='sistem'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'koyu':'acik'):(t||'acik');
+document.documentElement.setAttribute('data-tema',g);document.querySelectorAll('[data-tema-sec]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-tema-sec')===t?'true':'false');});}
+(function(){var t='acik';try{t=sessionStorage.getItem('tema')||'acik';}catch(e){}temaUygula(t);})();</script>
 <link rel="stylesheet" href="uygulama/style.css">
 <link rel="stylesheet" href="uygulama/tema.css">
 <link rel="stylesheet" href="uygulama/legalos.css">
@@ -258,6 +263,14 @@ function cerceve(aktif) {
   ekle(km, ekle(su, el("span", "avatar", ad.slice(0, 1)), ka));
   var mi = el("div", "menu-icerik");
   ekle(mi, el("span", "menu-not", "Son güncelleme: " + (V.uretim || "—")));
+  var ts = el("div", "tema-secici"); ts.setAttribute("role", "group"); ts.setAttribute("aria-label", "Görünüm");
+  [["acik", "☀ Açık"], ["koyu", "☾ Koyu"], ["sistem", "Otomatik"]].forEach(function (x) {
+    var tb = el("button", null, x[1]); tb.type = "button"; tb.setAttribute("data-tema-sec", x[0]);
+    tb.onclick = function (e) { e.preventDefault(); try { sessionStorage.setItem("tema", x[0]); } catch (er) { /* yok */ } temaUygula(x[0]); };
+    ts.appendChild(tb);
+  });
+  ekle(mi, ts);
+  setTimeout(function () { var t = "acik"; try { t = sessionStorage.getItem("tema") || "acik"; } catch (e) { /* yok */ } temaUygula(t); }, 0);
   var cb = bag("#", "Çıkış Yap"); cb.onclick = function (e) { e.preventDefault(); kilitle(); };
   ekle(km, ekle(mi, cb));
   as.appendChild(km);
@@ -983,7 +996,7 @@ function girisEkrani(hata) {
       if (typeof DecompressionStream === "undefined") { h.textContent = "Tarayıcınız eski; lütfen güncelleyin (Chrome, Edge, Safari 16.4+, Firefox 113+)."; return; }
       b.disabled = true; b.textContent = "Açılıyor… (birkaç saniye)"; h.textContent = "";
       setTimeout(function () {
-        ac(DOSYA.j, p.value).then(function (v) { V = v; p.value = ""; indeksle(); if (!location.hash || location.hash === "#") location.hash = "#ozet"; else ciz(); })
+        ac(DOSYA.j, p.value).then(function (v) { V = v; p.value = ""; if (V.tema) { try { sessionStorage.setItem("tema", V.tema); } catch (e) { /* yok */ } temaUygula(V.tema); } indeksle(); if (!location.hash || location.hash === "#") location.hash = "#ozet"; else ciz(); })
           .catch(function () { b.disabled = false; b.textContent = "Kayıtlarımı aç"; h.textContent = "Şifre veya kurtarma kodu yanlış."; p.select(); });
       }, 30);
     };
