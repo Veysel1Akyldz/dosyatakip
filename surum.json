@@ -1,7 +1,14 @@
 {
-  "surum": "3.4.4",
+  "surum": "3.4.5",
   "indir": "https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe",
-  "sha256": "9945d0aa556f08972df1e33fd9305b6d44d1751c3dcd53d42eb1b77f3ce88e37",
-  "imza": "WBCQRqnHo2uOi3iEyG1l1_mjHNu6fUXHDrN20sXYMRMWgROA27mbyu2URV3-SSgvUqbYTt4M3OAF_412YNBlBQ",
-  "notlar": "Yeni görünüm: krem & lacivert ve koyu tema, programla aynı yazılar; daha sade ekranlar (yaklaşan duruşmalar, dosya bazında tahsilat, müvekkil kartında özet ve Ara/WhatsApp); duruşma veya süre tatile denk gelirse uyarı; UYAP ara kararındaki kesin süre önerilir; Destek sayfasında uzaktan yardım; Google ile şifresiz mesajlaşma; flaş güvenliği güçlendi; ücretsiz sürüm 10 müvekkil."
+  "sha256": "f2fe5e8c94b33c79abfa5161c4d717edd9990a537a386067d153144e6592f691",
+  "imza": "3O8cqxV6PC0PCFWfHz7lEFIm1ApYCFEVxFV56xW3tmXImIxRAjhr0jQbycqDktEBgP6M6Cz2Sle9KNSaeMdvCg",
+  "notlar": "Pro artık hesabınıza bağlı: bir kez alın, büro bilgisayarında, Mac'te ve flaşta (3 cihaz) kullanın; Abonelik sayfasında cihaz listesi ve aboneliği iptal düğmesi. Mac sürümü için hazırlık. Küçük düzeltmeler.",
+  "mac": {
+    "surum": "3.4.5",
+    "indir": "https://github.com/Veysel1Akyldz/dosyatakip/releases/download/mac-3.4.5/AvukatDosyaTakip_Mac.zip",
+    "sha256": "57a1d39e49cd72239e2eabed6dc1a4683b1e1c45c68ac6fbc0b61591a501117d",
+    "imza": "e4jzp9b8vYJFLhMEi1keQ1o90GY3K1NFZ5F2pim0yPoqyeVkmQWf_J9hU8waT8DeKIcQzthV0f2j6O1zh5Y5Aw",
+    "notlar": "Pro artık hesabınıza bağlı: bir kez alın, büro bilgisayarında, Mac'te ve flaşta (3 cihaz) kullanın; Abonelik sayfasında cihaz listesi ve aboneliği iptal düğmesi. Mac sürümü için hazırlık. Küçük düzeltmeler."
+  }
 }
