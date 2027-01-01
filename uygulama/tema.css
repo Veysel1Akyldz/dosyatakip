@@ -619,3 +619,9 @@ input, select, textarea { background: var(--kart); border-color: var(--cizgi2); 
 .kalkan li:first-child { border-top: 0; }
 .kalkan li > span:first-child { flex: 1; min-width: 260px; }
 .kalkan li .sag { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.bugun-isler ol { list-style: none; margin: 0; padding: 0; counter-reset: bi; }
+.bugun-isler li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--cizgi); }
+.bugun-isler li:first-child { border-top: 0; }
+.bugun-isler .bi-simge { width: 26px; text-align: center; font-size: 17px; }
+.bugun-isler li.bi-acil a b { color: var(--kirmizi, #b42318); }
+.kapanis .onay { display: block; margin: 4px 0; } .kirmizi-yazi { color: var(--kirmizi, #b42318); }
