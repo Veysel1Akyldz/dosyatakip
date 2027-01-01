@@ -653,3 +653,64 @@ input, select, textarea { background: var(--kart); border-color: var(--cizgi2); 
 .btn.ikonlu { display: inline-flex; align-items: center; gap: 6px; } .btn.ikonlu svg { width: 15px; height: 15px; }
 .kalkan { background: linear-gradient(0deg, var(--kart, #fff), var(--kart, #fff)); }
 .bugun-isler li { align-items: center; } .bugun-isler li > span:nth-child(2) { flex: 1; min-width: 0; }
+/* Güncelleniyor ekranı */
+.gn-ust { display: flex; align-items: center; font-size: 16px; }
+.gn-cubuk { height: 8px; border-radius: 6px; background: var(--cizgi, #e3e6ec); overflow: hidden; margin: 14px 0; }
+.gn-cubuk span { display: block; height: 100%; width: 3%; background: var(--mavi, #1b3f8b); transition: width .4s; }
+.gn-adimlar { margin: 0; padding-left: 20px; color: var(--soluk, #667); font-size: 14px; } .gn-adimlar li { margin: 4px 0; }
+.gn-adimlar li.gn-tamam { color: var(--yesil, #15803d); } .gn-adimlar li.gn-tamam::marker { content: "✓  "; }
+.gn-notlar { margin-top: 12px; font-size: 14px; }
+
+/* ===================== 3.5.0 — Komuta merkezi (ana sayfa) ===================== */
+.komuta { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 18px; padding: 26px 28px 20px;
+  box-shadow: var(--golge-yuksek); margin: 4px 0 22px; }
+.km-ust { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.km-ust h1 { margin: 0; font-size: 30px; }
+.km-ozet { margin: 6px 0 0; color: var(--soluk); font-size: 14.5px; } .km-ozet b { color: var(--yazi); font-weight: 600; }
+.km-hizli { display: flex; gap: 8px; }
+.km-kutu { display: flex; align-items: center; gap: 8px; margin-top: 20px; background: var(--yuzey); border: 1.5px solid var(--cizgi2);
+  border-radius: 14px; padding: 6px 6px 6px 16px; transition: border-color .15s, box-shadow .15s; }
+.km-kutu:focus-within { border-color: var(--ana); box-shadow: 0 0 0 4px rgba(22, 34, 60, .08); background: var(--kart); }
+.km-simge { color: var(--soluk); display: inline-flex; } .km-simge svg { width: 20px; height: 20px; }
+.km-kutu input { flex: 1; border: 0 !important; background: transparent !important; font-size: 17px; padding: 12px 4px; outline: none; box-shadow: none !important; min-width: 0; }
+.km-mik { border: 0; background: transparent; color: var(--soluk); width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.km-mik:hover { background: var(--yuzey2); color: var(--yazi); } .km-mik svg { width: 20px; height: 20px; }
+.km-git { padding: 11px 22px; border-radius: 10px; font-size: 15px; }
+.km-oneriler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.km-oneri { border: 1px solid var(--cizgi); background: transparent; color: var(--soluk); border-radius: 999px; padding: 6px 13px;
+  font: inherit; font-size: 13px; cursor: pointer; transition: all .15s; }
+.km-oneri:hover { border-color: var(--ana); color: var(--yazi); background: var(--yuzey); }
+.km-birak.birak-alani { margin: 16px 0 0; padding: 12px 16px; text-align: left; border-radius: 12px; border-width: 1.5px; }
+.km-birak label { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--soluk); cursor: pointer; }
+.km-birak label b { color: var(--yazi); }
+.km-birak-simge { display: inline-flex; width: 34px; height: 34px; border-radius: 10px; align-items: center; justify-content: center;
+  background: var(--mavi-bg); color: var(--mavi); flex: none; } .km-birak-simge svg { width: 18px; height: 18px; }
+.sonuclar { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.sonuclar > div > .kart:first-child { margin-top: 0; }
+@media (max-width: 1100px) { .sonuclar { grid-template-columns: 1fr; } }
+.ana-ayrinti { margin-top: 26px; border-top: 1px solid var(--cizgi); padding-top: 14px; }
+.ana-ayrinti > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; padding: 8px 2px;
+  font-weight: 600; color: var(--yazi); font-size: 15px; }
+.ana-ayrinti > summary::-webkit-details-marker { display: none; }
+.ana-ayrinti > summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--soluk); border-bottom: 2px solid var(--soluk);
+  transform: rotate(-45deg); margin-right: 4px; transition: transform .15s; }
+.ana-ayrinti[open] > summary::before { transform: rotate(45deg); }
+
+/* ===================== 3.5.0 — Uyarı ve bildirimler (pembe zemin yerine sakin kart) ===================== */
+.mesaj { display: flex; gap: 12px; align-items: flex-start; background: var(--kart) !important; color: var(--yazi) !important;
+  border: 1px solid var(--cizgi) !important; border-left: 3px solid var(--mavi) !important; border-radius: 10px; padding: 12px 16px;
+  box-shadow: var(--golge); font-size: 14.5px; line-height: 1.5; }
+.mesaj::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 1px; background: var(--mavi);
+  -webkit-mask: var(--m-ikon) center / contain no-repeat; mask: var(--m-ikon) center / contain no-repeat;
+  --m-ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9.5'/><path d='M12 11v5M12 7.5h.01'/></svg>"); }
+.mesaj.ok { border-left-color: var(--yesil) !important; }
+.mesaj.ok::before { background: var(--yesil);
+  --m-ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9.5'/><path d='M8 12.5l2.7 2.7L16 9.8'/></svg>"); }
+.mesaj.hata { border-left-color: var(--kirmizi) !important; }
+.mesaj.hata::before { background: var(--kirmizi);
+  --m-ikon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/><path d='M12 9v4M12 17h.01'/></svg>"); }
+.serit, .serit.kritik, .serit.bilgi, .serit.gri { background: var(--kart) !important; color: var(--yazi) !important; border-bottom: 1px solid var(--cizgi) !important;
+  box-shadow: inset 3px 0 0 var(--vurgu); font-size: 14px; }
+.serit.kritik { box-shadow: inset 3px 0 0 var(--kirmizi); } .serit.bilgi { box-shadow: inset 3px 0 0 var(--mavi); }
+.serit.gri { color: var(--soluk) !important; box-shadow: none; }
+.hata-yazi { color: var(--kirmizi); }

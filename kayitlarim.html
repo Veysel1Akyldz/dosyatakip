@@ -104,15 +104,19 @@ async function scrypt(parola, tuz, N, r, p, uzunluk) {
   return pbkdf2(parola, B, uzunluk);
 }
 /* ============ Çözme ============ */
-var YEDEK_IMZA = new TextEncoder().encode("AVKYDK1\n"), WEB_IMZA = new TextEncoder().encode("AVKWEB1");
+var YEDEK_IMZA = new TextEncoder().encode("AVKYDK1\n"), GUCLU_IMZA = new TextEncoder().encode("AVKGUC1\n"),
+    WEB_IMZA = new TextEncoder().encode("AVKWEB1");
+function basliyor(p, imza) { for (var i = 0; i < imza.length; i++) if (p[i] !== imza[i]) return false; return true; }
 function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 async function dekCoz(sarili, parola) {
-  var p = b64(sarili);
-  for (var i = 0; i < YEDEK_IMZA.length; i++) if (p[i] !== YEDEK_IMZA[i]) throw new Error("bicim");
-  var g = p.subarray(YEDEK_IMZA.length), tuz = g.slice(0, 16), nonce = g.slice(16, 28), ct = g.slice(28);
-  var ham = await scrypt(new TextEncoder().encode(parola), tuz, 32768, 8, 1, 32);
+  // İki biçim: AVKYDK1 (eski, scrypt 2^15) ve AVKGUC1 (3.5.0'dan itibaren, scrypt 2^18 — Drive'daki kopya ele geçirilse
+  // bile parola denemesi çok pahalı; tarayıcıda açılması birkaç saniye sürer)
+  var p = b64(sarili), imza = basliyor(p, GUCLU_IMZA) ? GUCLU_IMZA : basliyor(p, YEDEK_IMZA) ? YEDEK_IMZA : null;
+  if (!imza) throw new Error("bicim");
+  var g = p.subarray(imza.length), tuz = g.slice(0, 16), nonce = g.slice(16, 28), ct = g.slice(28);
+  var ham = await scrypt(new TextEncoder().encode(parola), tuz, imza === GUCLU_IMZA ? 262144 : 32768, 8, 1, 32);
   var k = await crypto.subtle.importKey("raw", ham, "AES-GCM", false, ["decrypt"]);
-  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce, additionalData: YEDEK_IMZA }, k, ct));
+  return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce, additionalData: imza }, k, ct));
 }
 async function icerikCoz(paket, dek) {
   var h = b64(paket), k = await crypto.subtle.importKey("raw", dek, "AES-GCM", false, ["decrypt"]);

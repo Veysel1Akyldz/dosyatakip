@@ -1,9 +1,9 @@
 {
-  "surum": "3.4.5",
+  "surum": "3.5.0",
   "indir": "https://github.com/Veysel1Akyldz/dosyatakip/releases/latest/download/AvukatDosyaTakip_Kurulum.exe",
-  "sha256": "f2fe5e8c94b33c79abfa5161c4d717edd9990a537a386067d153144e6592f691",
-  "imza": "3O8cqxV6PC0PCFWfHz7lEFIm1ApYCFEVxFV56xW3tmXImIxRAjhr0jQbycqDktEBgP6M6Cz2Sle9KNSaeMdvCg",
-  "notlar": "Pro artık hesabınıza bağlı: bir kez alın, büro bilgisayarında, Mac'te ve flaşta (3 cihaz) kullanın; Abonelik sayfasında cihaz listesi ve aboneliği iptal düğmesi. Mac sürümü için hazırlık. Küçük düzeltmeler.",
+  "sha256": "22a3feefb630ffe8aa0190ba766a2efb80dd4b91a4f724939c7dfc3859e18235",
+  "imza": "8KXaw_6fOyspmkZHdj-TnpZkTeCGyGDXA3Z7zoHFJEyLxGKcqiunsQJCHsm8RnTOPh4Z4mYsLQrxBxODkCxhAA",
+  "notlar": "Güvenlik: girişten önce zorunlu güncelleme, iki adımlı doğrulama, güçlü şifreleme, sızma testleri. Yeni: komuta merkezi ana sayfa, Tek Kapı (evrak bırak, yerini bulsun), Süre Kalkanı, sabah özeti, sesle duruşma sonucu, kapanış paketi, müvekkil portalı.",
   "mac": {
     "surum": "3.4.5",
     "indir": "https://github.com/Veysel1Akyldz/dosyatakip/releases/download/mac-3.4.5/AvukatDosyaTakip_Mac.zip",
