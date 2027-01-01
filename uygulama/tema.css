@@ -589,3 +589,27 @@ input, select, textarea { background: var(--kart); border-color: var(--cizgi2); 
 :root[data-tema="koyu"] .tk-takip, :root[data-tema="koyu"] .tk-f-takip b { color: var(--mavi); }
 :root[data-tema="koyu"] code, :root[data-tema="koyu"] pre { background: var(--yuzey2); color: var(--yazi); }
 :root[data-tema="koyu"] hr { border-color: var(--cizgi); }
+
+/* Tek Kapı: her sayfada evrak bırakma örtüsü + ana sayfa sonuç kartı */
+.tek-kapi-ortu { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center;
+  background: rgba(20, 40, 80, .35); pointer-events: none; }
+.tek-kapi-ortu.acik { display: flex; }
+.tek-kapi-ortu > div { background: var(--kart, #fff); border: 3px dashed var(--mavi); border-radius: 16px; padding: 28px 40px;
+  text-align: center; font-size: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+.tek-kapi-ortu span { font-size: 14px; opacity: .75; }
+.tk-kapi .birak-alani { margin: 8px 0 12px; padding: 14px; }
+.tk-kapi ul { list-style: none; margin: 0; padding: 0; }
+.tk-kapi li { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--cizgi); flex-wrap: wrap; }
+.tk-kapi li:first-child { border-top: 0; }
+.tk-kapi li > span:first-child { flex: 1; min-width: 240px; }
+.tk-kapi li .sag { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.tk-kapi h3 { font-size: 14px; margin: 12px 0 4px; }
+/* Komut asistanı: tam durum raporu */
+.kp-rapor { border: 1px solid var(--cizgi); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.kp-rapor h4 { margin: 0 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+.kp-rapor-b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; margin-top: 8px; }
+.kp-rapor-l { margin: 2px 0 0; padding-left: 18px; }
+.kp-rapor-l li { margin: 2px 0; }
+.kp-rapor-l li.kp-acil { color: var(--kirmizi, #b42318); font-weight: 600; }
+.kp-rapor-l li.kp-dikkat { color: var(--turuncu, #b54708); }
+.kp-yz { margin-top: 8px; } .kp-yz p { margin: 4px 0; } .kp-rapor .kp-dugmeler { display: flex; gap: 6px; margin-top: 8px; }
